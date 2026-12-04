@@ -303,7 +303,7 @@ const BOATS=[
 const R=[null,['load',0,1,4],['load',0,1.1,5],['marks',0,1.1,5],['load',1,1.15,6],['tower',1,1.2,9],['plan',1,1.25,0],['timed',0,1.2,6],['plan',1,1.3,0],['load',2,1.3,7],['tower',2,1.35,10],['timed',1,1.4,7],['load',1,1.8,7],['plan',2,1.9,0],['boss',3,1.8,9]];
 const WTIP={wind:'Wind drags falling cargo. The guide shows where.',rain:'Rain. The deck is slippery.',fog:'Fog. The guide fades early.',night:'Night. Watch for the lighthouse beam.',rogue:'Rogue waves! Watch for the warning.',ice:'Ice. Everything slides.',lightning:'Lightning strikes the tallest cargo.'};
 const TTIP={load:'Load it all and let it settle.',timed:'Timed port. Load before the tide turns.',marks:'Land cargo on every painted mark.',tower:'Stack up to the dotted line.',plan:'Loading plan. Fill every outline with the right cargo.'};
-const WNAME={wind:'Wind',rain:'Rain',fog:'Fog',night:'Night',rogue:'Rogue waves',ice:'Ice',lightning:'Lightning'};
+const WNAME={snow:'Snow',wind:'Wind',rain:'Rain',fog:'Fog',night:'Night',rogue:'Rogue waves',ice:'Ice',lightning:'Lightning'};
 const TNAME={load:'',timed:'Timed',marks:'Marks',tower:'Tower',plan:'Plan',boss:'Boss'};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
 function skyFor(w,B,p){return w.includes('night')?5:w.includes('ice')?7:w.includes('rain')||w.includes('lightning')?4:w.includes('fog')?6:p===14?4:B.sky[p%3]}
@@ -345,6 +345,73 @@ const boatOpen=b=>totCaps()>=UNLOCK[b];
 const isOpen=n=>{if(n===99)return boatOpen(6)&&caps(98)>0;const b=Math.floor((n-1)/14),p=(n-1)%14+1;return p===1||boatOpen(b)&&caps(n-1)>0};
 const cap=(on,gold)=>`<svg viewBox="0 0 60 48"><ellipse cx="30" cy="40" rx="26" ry="5" fill="${on?'rgba(0,0,0,.18)':'none'}"/><path d="M8 26c0-12 10-19 22-19s22 7 22 19z" fill="${on?'#fff':'rgba(140,160,170,.28)'}" stroke="${on?'#14232b':'none'}" stroke-width="2.5"/><path d="M8 26h44v7H8z" fill="${on?'#14232b':'rgba(140,160,170,.28)'}"/><path d="M6 33c8 7 28 9 40 2l6-2H6z" fill="${on?'#0b1820':'rgba(140,160,170,.2)'}"/>${on?`<circle cx="30" cy="18" r="5.5" fill="${gold||'#ffc43d'}" stroke="#a86c00" stroke-width="1.5"/><path d="M18 29h24" stroke="#ffc43d" stroke-width="2"/>`:''}</svg>`;
 
+/* ---------- captains ---------- */
+const PRI={calm:0,happy:1,worried:2,shock:3};
+const hatCap=(crown,band,peak,badge)=>()=>{cx.fillStyle=crown;rr(-12,-35,24,9,4);cx.fill();cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=1;cx.stroke();cx.fillStyle=band;cx.fillRect(-12,-28,24,3.5);cx.fillStyle=peak;cx.beginPath();cx.ellipse(1,-24.5,13,3,0,0,7);cx.fill();if(badge){cx.fillStyle=badge;cx.beginPath();cx.arc(0,-31,2.6,0,7);cx.fill()}};
+const CAPT={
+ fish:{name:'Skipper Barnacle',at:[-112,-56],skin:'#f2c7a5',coat:'#f2c230',seed:.3,
+  beard(){cx.fillStyle='#f6f6f6';for(const[x,y,r]of[[-7,-9,5.5],[0,-6,6.5],[7,-9,5.5],[-9.5,-14,3.8],[9.5,-14,3.8],[-3,-3,4],[3,-3,4]]){cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}cx.beginPath();cx.ellipse(-3.5,-13.5,4,2.2,.2,0,7);cx.ellipse(3.5,-13.5,4,2.2,-.2,0,7);cx.fill()},
+  hat(){cx.fillStyle='#f2c230';cx.strokeStyle='#b88a00';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(1,-25,17,4.5,.08,0,7);cx.fill();cx.stroke();cx.beginPath();cx.arc(0,-26,11,Math.PI,0);cx.fill();cx.stroke()},
+  hello:'Ahoy! Mind me boat.',win:'Arr, lovely job!',
+  lines:{calm:['Steady as she goes.','Mind me lobster pots!','Smells like rain.','Forty years at sea, me.'],happy:['Arr, lovely!',"That's the stuff!",'Shipshape!'],worried:['Easy, easy!',"She's listing!",'Steady now!'],shock:['Me crates!','Man overboard!','Barnacles!']}},
+ tug:{name:'Big Dot',at:[6,-82],skin:'#f5cdb0',coat:'#2a3f5f',seed:1.1,
+  back(){cx.fillStyle='#7a4a2a';for(const x of[-11,11]){cx.beginPath();cx.arc(x,-15,4.5,0,7);cx.fill()}},
+  hat(){cx.fillStyle='#d8432a';cx.beginPath();cx.arc(0,-24,12,Math.PI,0);cx.fill();cx.fillStyle='#b8341b';rr(-12.5,-27,25,5,2);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(0,-37,3.6,0,7);cx.fill();cx.fillStyle='#ffc43d';cx.beginPath();cx.arc(-11,-11,1.4,0,7);cx.arc(11,-11,1.4,0,7);cx.fill()},
+  hello:"Morning, love. Kettle's on.",win:'Smashing, that!',
+  lines:{calm:['Nice and tidy, love.',"Kettle's on.",'Mind the barge.'],happy:['Smashing!','Spot on!','Lovely stuff!'],worried:['Whoa there!','Mind the barge!','Ooh, careful!'],shock:['Oh, for crying out loud!','There goes another!','Oh my days!']}},
+ paddle:{name:'Captain Fitzwilliam',at:[-20,-80],skin:'#f2c9a8',coat:'#1f2a44',seed:2.2,
+  beard(){cx.strokeStyle='#6b3f1f';cx.lineWidth=2.6;cx.lineCap='round';cx.beginPath();cx.moveTo(0,-13.5);cx.quadraticCurveTo(-6,-16,-10,-13);cx.quadraticCurveTo(-12,-11,-10,-10);cx.moveTo(0,-13.5);cx.quadraticCurveTo(6,-16,10,-13);cx.quadraticCurveTo(12,-11,10,-10);cx.stroke();cx.fillStyle='rgba(40,40,40,.35)';cx.beginPath();cx.arc(-6,-21,1.6,0,7);cx.arc(5,-11,1.3,0,7);cx.arc(8,-20,1.1,0,7);cx.fill()},
+  hat:hatCap('#fff','#ffc43d','#14232b','#ffc43d'),
+  hello:'Welcome aboard! Splendid day for it.',win:'Jolly good show!',
+  lines:{calm:['Splendid day for it.','Tickets, please.','Smoke? What smoke?'],happy:['Jolly good show!','Bravo!','Capital!'],worried:['I say, steady!','Hold the funnel!','Good grief, careful!'],shock:['Good heavens!','Not the luggage!','Great Scott!']}},
+ sub:{name:'Commander Okafor',at:[38,-52],skin:'#6b4226',coat:'#1b2433',seed:3.4,
+  beard(){cx.strokeStyle='#1a1a1a';cx.lineWidth=3.5;cx.beginPath();cx.arc(0,-17,10,.18*Math.PI,.82*Math.PI);cx.stroke();cx.fillStyle='#14181f';cx.fillRect(-8,4,6,6);cx.fillRect(2,4,6,6)},
+  hat:hatCap('#1b2433','#0d1219','#0d1219','#ffc43d'),
+  hello:'Welcome aboard. Clock is ticking.',win:'Textbook loading.',
+  lines:{calm:['Silent running.','Clock is ticking.','Trim the load.'],happy:['Textbook.','Outstanding.','Clean drop.'],worried:['Trim the load!',"She's rolling!",'Steady the boat!'],shock:['Overboard!','Blow the ballast!','That one sank.']}},
+ box:{name:'Captain Lena Holt',at:[124,-88],skin:'#f6d2b8',coat:'#f4f4f4',seed:4.5,
+  back(){cx.fillStyle='#e8c25a';cx.save();cx.translate(11,-12);cx.rotate(.35+Math.sin(t*3)*.12);cx.beginPath();cx.ellipse(0,4,3.6,8,0,0,7);cx.fill();cx.restore();cx.fillStyle='#ffc43d';cx.fillRect(-17,2,6,3);cx.fillRect(11,2,6,3)},
+  beard(){cx.fillStyle='#e8c25a';cx.beginPath();cx.arc(0,-21,10.5,Math.PI*1.05,Math.PI*1.95);cx.fill()},
+  hat:hatCap('#fff','#14232b','#14232b','#ffc43d'),
+  hello:'Welcome aboard. Schedule is tight.',win:'Bang on schedule!',
+  lines:{calm:['Stack it neat.','Schedule is tight.','Lovely day for a crossing.'],happy:['Bang on!','Perfect slot.','Nice stacking!'],worried:['Watch the stack!','Balance it!','Careful with that box!'],shock:["That's a box gone!",'Not again!','Oh, come on!']}},
+ tanker:{name:'Captain Ingrid Volkov',at:[-142,-68],skin:'#f3cfb4',coat:'#6b6f78',seed:5.6,
+  back(){cx.fillStyle='#cfcfcf';cx.beginPath();cx.ellipse(-10.5,-8,3,8,0,0,7);cx.ellipse(10.5,-8,3,8,0,0,7);cx.fill()},
+  hat(){cx.fillStyle='#8a7f72';cx.beginPath();cx.arc(0,-24,13,Math.PI,0);cx.fill();cx.fillStyle='#c9bfb2';rr(-13.5,-28,27,6,3);cx.fill();rr(-15,-25,5,13,2);cx.fill();rr(10,-25,5,13,2);cx.fill()},
+  hello:'Welcome aboard. Slow and steady.',win:'Very good. Very steady.',
+  lines:{calm:['Slow and steady.','Ice ahead, maybe.','Big ship, gentle hands.'],happy:['Very good.','Excellent.','Perfect.'],worried:['Careful now!','Too much list!','Gently, gently!'],shock:['Two lifebuoys!','Oh no, no, no!','Into the sea!']}},
+ carrier:{name:'Commander Ruth Hale',at:[58,-90],skin:'#8d5a3b',coat:'#13233f',seed:6.7,shades:1,
+  back(){cx.fillStyle='#2a1a12';cx.beginPath();cx.arc(9,-25,5,0,7);cx.fill();cx.fillStyle='#ffc43d';cx.fillRect(-17,2,6,2.5);cx.fillRect(11,2,6,2.5)},
+  beard(){cx.fillStyle='#1a1a1a';cx.strokeStyle='#c9a227';cx.lineWidth=1;for(const x of[-4.5,4.5]){cx.beginPath();cx.ellipse(x,-18,3.8,3.2,0,0,7);cx.fill();cx.stroke()}cx.beginPath();cx.moveTo(-1,-18.5);cx.lineTo(1,-18.5);cx.stroke()},
+  hat(){hatCap('#fff','#14232b','#14232b','#ffc43d')();cx.strokeStyle='#ffc43d';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-8,-25);cx.quadraticCurveTo(-4,-27,0,-25);cx.quadraticCurveTo(4,-27,8,-25);cx.stroke()},
+  hello:'Welcome aboard, sailor. Deck is clear.',win:'Outstanding, sailor!',
+  lines:{calm:['Deck is clear.','Ready on the catapult.','Keep your spacing.'],happy:['Outstanding, sailor!','Nicely parked.','Textbook landing.'],worried:['Watch your spacing!','Steady the deck!','Easy on the stick!'],shock:['Aircraft overboard!',"That's coming out of your pay!",'Somebody fetch that jet!']}}
+};
+function capHead(C,mood){
+ const blink=(t*1.3+C.seed)%4<.12;
+ cx.fillStyle=C.coat;cx.beginPath();cx.ellipse(0,6,17,10,0,Math.PI,0);cx.fill();cx.fillRect(-17,6,34,10);
+ if(C.back)C.back(mood);
+ cx.fillStyle=C.skin;cx.beginPath();cx.arc(0,-17,11,0,7);cx.fill();cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=1;cx.stroke();
+ cx.fillStyle='rgba(255,110,110,.25)';cx.beginPath();cx.arc(-7,-13.5,2.6,0,7);cx.arc(7,-13.5,2.6,0,7);cx.fill();
+ cx.fillStyle='#14232b';cx.strokeStyle='#14232b';cx.lineWidth=1.6;cx.lineCap='round';
+ if(!C.shades){
+  if(mood==='happy')for(const ex of[-4,4]){cx.beginPath();cx.arc(ex,-17,2.2,Math.PI*1.1,Math.PI*1.9);cx.stroke()}
+  else if(mood==='shock')for(const ex of[-4,4]){cx.fillStyle='#fff';cx.beginPath();cx.arc(ex,-18.5,2.9,0,7);cx.fill();cx.fillStyle='#14232b';cx.beginPath();cx.arc(ex,-18.5,1.3,0,7);cx.fill()}
+  else if(blink)for(const ex of[-4,4]){cx.beginPath();cx.moveTo(ex-2,-18);cx.lineTo(ex+2,-18);cx.stroke()}
+  else for(const ex of[-4,4]){cx.beginPath();cx.arc(ex,-18,1.5,0,7);cx.fill()}
+ }
+ if(mood==='worried'||mood==='shock'){cx.strokeStyle='#14232b';cx.beginPath();cx.moveTo(-7.5,-23.5);cx.lineTo(-2,-22.3);cx.moveTo(7.5,-23.5);cx.lineTo(2,-22.3);cx.stroke()}
+ if(C.beard)C.beard(mood);
+ cx.strokeStyle='#5a2a1a';cx.lineWidth=1.7;cx.beginPath();
+ if(mood==='happy')cx.arc(0,-13,4,.15*Math.PI,.85*Math.PI);else if(mood==='shock')cx.ellipse(0,-10.5,2.3,3,0,0,7);else if(mood==='worried'){cx.moveTo(-3.5,-10.5);cx.quadraticCurveTo(0,-13,3.5,-10.5)}else cx.arc(0,-13.5,2.7,.2*Math.PI,.8*Math.PI);
+ cx.stroke();
+ if(C.hat)C.hat(mood);
+}
+function drawCaptain(h){const c=G.capt,C=CAPT[h.id];if(!c||!C||c.y<=.01)return;const[ax,ay]=C.at,k=h.D.span>320?1.9:1.55;cx.save();cx.translate(ax,ay);cx.scale(k,k);cx.beginPath();cx.rect(-26,-64,52,64);cx.clip();cx.translate(0,(1-c.y)*46+(c.mood==='shock'?-3*Math.abs(Math.sin(t*20)):0));capHead(C,c.mood);cx.restore()}
+function capt(mood,line){if(!G||!G.capt)return;const C=CAPT[G.hulls[0].id];if(!C)return;const c=G.capt;if(c.st==='up'&&PRI[mood]<PRI[c.mood])return;c.mood=mood;c.say=line||C.lines[mood][Math.floor(Math.random()*C.lines[mood].length)];c.st='up';c.until=t+2.6;c.next=t+11+Math.random()*9}
+function bonus(v,txt){G.bonus+=v;G.pops.push({x:W/2,y:beamY()+140,g:0,l:1.8,txt});[784,988,1175].forEach((f,i)=>tone(f,.2,'triangle',.07,0,i*.08))}
+const sBerg=()=>{tone(55,.6,'square',.09,30);tone(150,.35,'sawtooth',.06,60)};
+
 /* ---------- crew: shared leaderboard and cloud save ---------- */
 let BOARD=[],crewTab='caps',crewLoaded=false,crewErr=false,MYPID='';const API='/api/board';
 const UID=(()=>{try{let id=localStorage.getItem('keel-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('keel-id',id)}return id}catch(e){return ''}})();
@@ -384,14 +451,14 @@ function resize(){const r=app.getBoundingClientRect();dpr=Math.min(2,devicePixel
 addEventListener('resize',resize);
 const cur=()=>G?G.lv:{a:5,s:1,sky:BOATS[curBoat]?BOATS[curBoat].sky[0]:1};
 const waterY=()=>H*.74;
-function wy(x,ph=0){const l=cur(),A=l.a;let y=waterY()+A*Math.sin(x*.018+t*l.s+ph)+A*.45*Math.sin(x*.041-t*l.s*1.6+ph*2);if(G&&G.rg&&G.rg.amp)y-=G.rg.amp*Math.exp(-(((x-G.rg.x)/80)**2));return y}
+function wy(x,ph=0){const l=cur(),A=l.a*(1+.6*(G&&G.stormI||0));let y=waterY()+A*Math.sin(x*.018+t*l.s+ph)+A*.45*Math.sin(x*.041-t*l.s*1.6+ph*2);if(G&&G.rg&&G.rg.amp)y-=G.rg.amp*Math.exp(-(((x-G.rg.x)/80)**2));return y}
 const gaugeY=()=>topPad+26,beamY=()=>topPad+66;
 const toLocal=(h,x,y)=>{const c=Math.cos(-h.ang),s=Math.sin(-h.ang),dx=x-h.x,dy=y-h.by;return{x:dx*c-dy*s,y:dx*s+dy*c}};
 const toWorld=(h,x,y)=>{const c=Math.cos(h.ang),s=Math.sin(h.ang);return{x:h.x+x*c-y*s,y:h.by+x*s+y*c}};
 const hullAt=x=>G.hulls.reduce((a,h)=>Math.abs(h.x-x)<Math.abs(a.x-x)?h:a,G.hulls[0]);
 
 /* ---------- game ---------- */
-function start(n){
+function start(n,force){
  const lv=recipe(n);if(lv.b<7)curBoat=lv.b;
  W=lv.ww;eng=Engine.create();eng.gravity.y=1;eng.positionIterations=14;eng.velocityIterations=12;
  const wx={};for(const w of lv.w0)wx[w]=1;const slick=wx.ice?2:wx.rain?1:0;
@@ -401,6 +468,12 @@ function start(n){
  const marks=lv.marks?HULL[lv.hulls[0].id].marks.map(x=>({x,on:0})):[];
  G={n,lv,B:lv.B,hulls,queue:lv.queue.slice(),bodies:[],hearts:3,held:null,hx:W/2,tx:W/2,hv:0,th:0,thv:0,dive:0,sunk:0,settle:0,cool:30,fx:[],smoke:[],drag:false,time:lv.time,marks,
   slots:(lv.plan||[]).map(([k,x,y,h])=>({k,x,y,h:h||0,on:0})),spares:lv.spares,rg:null,rgNext:t+7+Math.random()*3,bolt:null,ltNext:t+6+Math.random()*3,slick,wx,inc:lv.inc.map(q=>({...q,st:0})),dropped:0,land:0,keelS:0,playS:0,t0:t,spares0:lv.spares,pops:[],skyMix:lv.sky===lv.sky0?1:0,baro:1-.3*lv.w0.length,lastTick:0,oc:0};
+ {const p=lv.p,R=Math.random,f=force||{},dec=new Date().getMonth()===11,icy=['tanker','carrier','sub','box'].includes(lv.B.id)||lv.w.includes('ice');G.egg={};G.stormI=0;G.bonus=0;G.shake=0;
+  if(f.snow||(p>=2&&!lv.w.includes('rain')&&R()<(dec?.3:.1))){G.egg.snow={st:0};G.wx.snow=G.wx.snow||0}
+  if(f.storm||((p>=10||lv.boss)&&R()<(lv.boss?.35:.2)))G.egg.storm={st:0,at:Math.max(1,Math.round(lv.c*.45))};
+  if(f.berg||(p>=8&&R()<(icy?.35:.12)))G.egg.berg={st:0,at:Math.max(1,Math.round(lv.c*.3))};
+  if(f.whale||R()<.25)G.egg.whale={at:t+(f.whale?2:6+R()*14),x:60+R()*(W-120)};
+  G.capt={st:'hidden',y:0,mood:'calm',say:'',next:t+1.4,hello:p===1};}
  Events.on(eng,'collisionStart',e=>{for(const p of e.pairs){const a=p.bodyA,b=p.bodyB;if(Math.hypot(a.velocity.x-b.velocity.x,a.velocity.y-b.velocity.y)>2.5&&t-(G.lt||0)>.08){G.lt=t;sThunk()}}});
  mode='play';show('');$('#hud').hidden=false;hud();resize();
  const tip=$('#tip');tip.textContent=lv.tip;tip.hidden=false;tip.style.opacity=1;clearTimeout(start.tt);start.tt=setTimeout(()=>tip.style.opacity=0,4000);
@@ -420,7 +493,7 @@ function drop(){
 const WARN={wind:'Wind picking up…',rain:'Rain on the way…',fog:'Fog rolling in…',night:'Night is falling…',rogue:'A big swell is building…',ice:'Temperature dropping…',lightning:'Thunder in the distance…'};
 function wxToast(msg){const tip=$('#tip');tip.textContent=msg;tip.hidden=false;tip.style.opacity=1;clearTimeout(start.tt);start.tt=setTimeout(()=>tip.style.opacity=0,3200)}
 function splash(x,y,n=14){for(let i=0;i<n;i++)G.fx.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*6-2,l:1})}
-function gustAt(tt){return G.lv.wind*(G.wx.wind||0)*(.6+.4*Math.sin(tt*.9))*(Math.sin(tt*.23)>-.4?1:.15)}
+function gustAt(tt){return G.lv.wind*(G.wx.wind||0)*(.6+.4*Math.sin(tt*.9))*(Math.sin(tt*.23)>-.4?1:.15)+1.3*(G.stormI||0)*(.5+.5*Math.sin(tt*1.7))}
 function step(){
  t+=1/60;flash*=.9;
  if(!G)return;
@@ -431,9 +504,24 @@ function step(){
   if(q.st===1&&t-q.t0>4){q.st=2;G.wx[q.w]=G.wx[q.w]||0;if(lv.p>=4&&lv.p<=6)wxToast(WTIP[q.w]);hud()}
   if(q.st===2&&G.wx[q.w]<1)G.wx[q.w]=Math.min(1,G.wx[q.w]+1/200);
  }
+ {const E=G.egg||{};
+  if(E.snow){const s=E.snow;if(s.st===0){s.st=1;setTimeout(()=>{if(G&&G.egg===E){wxToast("It's snowing!");tone(1568,.2,'triangle',.05);tone(1318,.25,'triangle',.05,0,.15);hud()}},1200)}G.wx.snow=Math.min(1,(G.wx.snow||0)+1/420)}
+  if(E.storm){const s=E.storm;
+   if(s.st===0&&G.dropped>=s.at&&mode==='play'){s.st=1;s.t0=t;wxToast('Storm warning! Hold on to your cargo!');sHorn();capt('worried',"Storm's coming!");hud()}
+   else if(s.st===1&&t-s.t0>4){s.st=2;s.t1=t;hud()}
+   else if(s.st===2){G.stormI=Math.min(1,G.stormI+1/120);if(t-s.t1>16)s.st=3}
+   else if(s.st===3){G.stormI=Math.max(0,G.stormI-1/150);if(!G.stormI){s.st=4;if(mode==='play'&&!G.sunk)bonus(500,'Storm survived! +500');hud()}}
+   if(G.stormI>.5&&Math.random()<.008){flash=.9;tone(70,.9,'sawtooth',.06,35,.2)}}
+  if(E.berg){const b=E.berg,h=G.hulls.reduce((a,x)=>x.x>a.x?x:a,G.hulls[0]);
+   if(b.st===0&&G.dropped>=b.at&&mode==='play'){b.st=1;b.x=W+150;wxToast('Iceberg off the bow!');tone(220,.5,'sine',.06,170);hud()}
+   else if(b.st===1){b.x-=.75;if(b.x-44<=h.x+h.D.half*.92){b.st=2;h.bumpT=t;G.shake=1;sBerg();capt('shock','Iceberg!');for(const o of G.bodies)if(hullAt(o.position.x)===h)Body.applyForce(o,o.position,{x:-o.mass*.0022,y:-o.mass*.0012})}}
+   else if(b.st===2){b.x+=.45;if(b.x>W+170){b.st=3;if(mode==='play'&&!G.sunk)bonus(300,'Iceberg dodged! +300')}}}
+  if(E.whale&&!E.whale.done&&t>E.whale.at){E.whale.t0=E.whale.t0||t;if(t-E.whale.t0>6)E.whale.done=1}
+  G.shake*=.9;
+  const c=G.capt;if(c){if(c.st==='up'){c.y=Math.min(1,c.y+.12);if(t>c.until)c.st='down'}else if(c.st==='down'){c.y=Math.max(0,c.y-.08);if(!c.y){c.st='hidden';c.say=''}}else if(mode==='play'&&t>c.next){const C=CAPT[G.hulls[0].id];if(c.hello&&C){c.hello=false;capt('calm',C.hello)}else capt('calm')}}}
  if(G.skyMix<1&&G.inc.some(q=>q.st===2))G.skyMix=Math.min(1,G.skyMix+1/260);
  {const warn=G.inc.some(q=>q.st===1),tgt=Math.max(0,1-.3*Object.values(G.wx).reduce((a,v)=>a+v,0)-(warn?.25:0));G.baro+=(tgt-G.baro)*.02;
-  const sl=(G.wx.ice||0)>.5?2:(G.wx.rain||0)>.5?1:0;if(sl!==G.slick){G.slick=sl;for(const h of G.hulls)for(const q of h.body.parts){q.friction=[1,.3,.06][sl];q.frictionStatic=[2,.4,.08][sl]}for(const b of G.bodies){const o=T[b.k],f=[1,.55,.25][sl];b.friction=(o.r?.6:.9)*f;b.frictionStatic=(o.r?.8:1.2)*f}}}
+  const sl=(G.wx.ice||0)>.5?2:((G.wx.rain||0)>.5||(G.wx.snow||0)>.5||(G.stormI||0)>.5)?1:0;if(sl!==G.slick){G.slick=sl;for(const h of G.hulls)for(const q of h.body.parts){q.friction=[1,.3,.06][sl];q.frictionStatic=[2,.4,.08][sl]}for(const b of G.bodies){const o=T[b.k],f=[1,.55,.25][sl];b.friction=(o.r?.6:.9)*f;b.frictionStatic=(o.r?.8:1.2)*f}}}
  // rogue waves
  if((G.wx.rogue||0)>.5){
   if(!G.rg&&t>G.rgNext&&mode==='play'){G.rg={x:-170,amp:0,warn:t};sHorn()}
@@ -454,10 +542,11 @@ function step(){
   h.load+=(h.D.K*m/100-h.load)*.03;
   if(h.sink){h.extra=Math.max(-1.9,Math.min(1.9,h.extra+h.sink*.03));h.sinkY+=.55}
   if(G.dive)h.sinkY+=.45;
-  h.ang=Math.atan(slope)*.55+h.load+h.extra;h.pby=h.by;h.by=wy(h.x)-h.D.lift+tot*.6+h.sinkY;h.bvy=h.by-h.pby;
+  h.ang=Math.atan(slope)*.55+h.load+h.extra+(h.bumpT?-.17*Math.exp(-(t-h.bumpT)*1.3)*Math.cos((t-h.bumpT)*5):0);h.pby=h.by;h.by=wy(h.x)-h.D.lift+tot*.6+h.sinkY;h.bvy=h.by-h.pby;
   const c=Math.cos(h.ang),s=Math.sin(h.ang);
   Body.setPosition(h.body,{x:h.x+h.c0.x*c-h.c0.y*s,y:h.by+h.c0.x*s+h.c0.y*c},true);Body.setAngle(h.body,h.ang,true);
-  if(playing&&!G.sunk&&Math.abs(h.ang)>h.D.stab){h.sink=Math.sign(h.ang);G.sunk=1;sLose();end(false,'She rolled over. Keep the weight over the keel.')}
+  if(playing&&!G.sunk&&Math.abs(h.ang)/h.D.stab>.72&&t>(G.capWorry||0)){G.capWorry=t+7;capt('worried')}
+  if(playing&&!G.sunk&&Math.abs(h.ang)>h.D.stab){capt('shock');h.sink=Math.sign(h.ang);G.sunk=1;sLose();end(false,'She rolled over. Keep the weight over the keel.')}
  }
  // timer
  if(playing&&G.time){G.time-=1/60;if(G.time<5&&Math.ceil(G.time)!==G.lastTick){G.lastTick=Math.ceil(G.time);sTick()}if(G.time<=0){G.time=0;if(G.B.dive){G.dive=1;sHorn();end(false,'She dived before you finished loading.')}else end(false,'The tide turned before you finished.')}hudTime()}
@@ -475,7 +564,7 @@ function step(){
  for(const b of G.bodies){if(b.velocity.y>9)Body.setVelocity(b,{x:b.velocity.x,y:9});if(b.speed<1.2)Body.setAngularVelocity(b,b.angularVelocity*.85)}
  // overboard
  for(const b of G.bodies.slice()){const x=b.position.x;if(b.position.y>wy(x)+18||x<-120||x>W+120){Composite.remove(eng.world,b);G.bodies.splice(G.bodies.indexOf(b),1);if(x>-60&&x<W+60){splash(x,wy(x));sSplash()}
-  if(playing){G.hearts=Math.max(0,G.hearts-(G.B.spill||1));flash=1;G.pops.push({x:Math.max(60,Math.min(W-60,x)),y:wy(x)-30,g:4,l:1.2,txt:G.B.spill?'−2 lifebuoys':'−1 lifebuoy'});if(G.slots.length&&G.spares>0){G.spares--;G.queue.push(b.k);if(!G.held&&G.cool<=0)G.cool=20}hud();if(G.hearts<=0)end(false,G.B.spill?'Two lifebuoys a load on a tanker. The sea won.':'Three loads lost to the sea.')}}}
+  if(playing){G.hearts=Math.max(0,G.hearts-(G.B.spill||1));flash=1;capt('shock');G.pops.push({x:Math.max(60,Math.min(W-60,x)),y:wy(x)-30,g:4,l:1.2,txt:G.B.spill?'−2 lifebuoys':'−1 lifebuoy'});if(G.slots.length&&G.spares>0){G.spares--;G.queue.push(b.k);if(!G.held&&G.cool<=0)G.cool=20}hud();if(G.hearts<=0)end(false,G.B.spill?'Two lifebuoys a load on a tanker. The sea won.':'Three loads lost to the sea.')}}}
  for(const p of G.fx){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l-=.025}G.fx=G.fx.filter(p=>p.l>0);
  // marks and plan
  const h0=G.hulls[0];
@@ -490,7 +579,7 @@ function step(){
   if(G.slots.length){let best=1e9;for(const sl of G.slots){if(sl.k!==b.k||G.hulls[sl.h]!==h)continue;const d=Math.hypot(l.x-sl.x,l.y-sl.y);if(d<best)best=d}g=best<=6?0:best<=12?1:best<=20?2:3}
   else if(G.marks.length&&G.marks.some(m=>Math.abs(l.x-m.x)<24)){const d=Math.min(...G.marks.map(m=>Math.abs(l.x-m.x)));g=d<=6?0:d<=12?1:2}
   else{let M=0;for(const o of G.bodies){if(o===b||hullAt(o.position.x)!==h)continue;M+=o.mass*toLocal(h,o.position.x,o.position.y).x}const ideal=Math.max(-h.D.half*.7,Math.min(h.D.half*.7,-M/b.mass)),e=Math.abs(l.x-ideal);g=e<10?0:e<22?1:2}
-  const pts=[300,200,100,0][g];G.land+=pts;G.pops.push({x:b.position.x,y:b.bounds.min.y-6,g,l:1});
+  const pts=[300,200,100,0][g];G.land+=pts;if(g===0&&Math.random()<.45)capt('happy');G.pops.push({x:b.position.x,y:b.bounds.min.y-6,g,l:1});
   if(g===0)tone(1046,.15,'triangle',.07);else if(g===1)tone(784,.1,'triangle',.05);hud()}
  for(const p of G.pops){p.y-=.5;p.l-=.012}G.pops=G.pops.filter(p=>p.l>0);
  // win / fail
@@ -510,9 +599,9 @@ function step(){
 }
 const lv0name=g=>g.lv.name;
 function end(win,why){
- if(mode!=='play')return;mode='over';const g0=G;
- if(win){const lv=G.lv,el=t-G.t0,par=lv.c*3.5+4,sc={land:G.land,keel:Math.round(1000*G.keelS/Math.max(1,G.playS)),speed:Math.max(0,Math.min(400,Math.round((par-el)*25))),buoys:G.hearts*150,spare:(G.spares||0)*100};
-  sc.total=sc.land+sc.keel+sc.speed+sc.buoys+sc.spare;sc.max=300*Math.max(1,G.dropped)+1000+400+450+100*(G.spares0||0);sc.t2=Math.round(sc.max*.62/50)*50;sc.t3=Math.round(sc.max*.85/50)*50;
+ if(mode!=='play')return;if(win){const C=CAPT[G.hulls[0].id];if(C)capt('happy',C.win)}mode='over';const g0=G;
+ if(win){const lv=G.lv,el=t-G.t0,par=lv.c*3.5+4,sc={land:G.land,keel:Math.round(1000*G.keelS/Math.max(1,G.playS)),speed:Math.max(0,Math.min(400,Math.round((par-el)*25))),buoys:G.hearts*150,spare:(G.spares||0)*100,bonus:G.bonus||0};
+  sc.total=sc.land+sc.keel+sc.speed+sc.buoys+sc.spare+sc.bonus;sc.max=300*Math.max(1,G.dropped)+1000+400+450+100*(G.spares0||0);sc.t2=Math.round(sc.max*.62/50)*50;sc.t3=Math.round(sc.max*.85/50)*50;
   sc.caps=sc.total>=sc.t3?3:sc.total>=sc.t2?2:1;G.sc=sc}
  setTimeout(()=>{
   if(G!==g0||mode!=='over')return;
@@ -528,7 +617,7 @@ function end(win,why){
    ?`<h3>${lv.final?'Admiral of the fleet!':lv.boss?'Voyage complete!':'Cargo safe!'}</h3><div class="caps">${[1,2,3].map(k=>cap(k<=st)).join('')}</div>
      ${promo?`<div class="promo">Promoted<b>${RANKS[r1][1]}</b></div>`:''}${nb>0?`<div class="promo">New boat unlocked<b>${BOATS[nb].name}</b></div>`:''}
      <div class="score"><b id="scN">0</b>${nb2&&prev?'<small>New best!</small>':prev?`<small style="color:inherit;opacity:.7">Best ${prev.toLocaleString()}</small>`:''}</div>
-     <div class="brk"><span>Landings</span><span>${sc.land.toLocaleString()}</span><span>Steady keel</span><span>${sc.keel.toLocaleString()}</span><span>Speed</span><span>${sc.speed.toLocaleString()}</span><span>Lifebuoys left</span><span>${sc.buoys.toLocaleString()}</span>${G.spares0?`<span>Spares unused</span><span>${sc.spare.toLocaleString()}</span>`:''}</div>
+     <div class="brk"><span>Landings</span><span>${sc.land.toLocaleString()}</span><span>Steady keel</span><span>${sc.keel.toLocaleString()}</span><span>Speed</span><span>${sc.speed.toLocaleString()}</span><span>Lifebuoys left</span><span>${sc.buoys.toLocaleString()}</span>${G.spares0?`<span>Spares unused</span><span>${sc.spare.toLocaleString()}</span>`:''}${sc.bonus?`<span>Survivor bonus</span><span>${sc.bonus.toLocaleString()}</span>`:''}</div>
      <div class="nextc">${st<3?`${((st<2?sc.t2:sc.t3)-sc.total).toLocaleString()} more for ${st+1} caps`:lv.final?'Every port, every boat. Take a bow.':lv.boss?`You've mastered the ${G.B.name.toLowerCase()}.`:'Full marks, captain.'}</div>${crewLine}${tn}
      <div class="row">${earnBtn}${nxt?'<button class="btn" data-a="next">Next port</button>':''}<button class="btn alt" data-a="brag">Brag</button><button class="btn alt" data-a="retry">Replay</button><button class="btn alt" data-a="map">Ports</button></div>`
    :`<h3>${G.sunk?'Capsized!':G.dive?'She dived!':lv.time&&G.time===0?'Tide turned!':G.hearts<=0?'Overboard!':'So close!'}</h3><p>${why}</p>${tn}<div class="row"><button class="btn" data-a="retry">Try again</button>${earnBtn}<button class="btn alt" data-a="map">Ports</button></div>`;
@@ -540,7 +629,7 @@ function hud(){
  if(!G)return;const lv=G.lv;$('#lvName').textContent=`${lv.n}. ${lv.name}`;
  const left=G.queue.length+(G.held?1:0);
  $('#cargo').textContent=G.slots.length?`Plan ${G.slots.filter(q=>q.on).length}/${G.slots.length} · ${G.spares} spare`:lv.type==='tower'?`Stack to the line · ${left} left`:lv.type==='marks'?`${left} to load · ${lv.marks} marks`:left?`${left} to load`:'Hold steady…';
- $('#chips').textContent=[TNAME[lv.type],...Object.keys(G.wx).map(w=>WNAME[w]),...G.inc.filter(q=>q.st===1).map(q=>WNAME[q.w]+' coming'),lv.p>=12&&!lv.boss?'Rough seas':''].filter(Boolean).join(' · ')||'Calm';
+ $('#chips').textContent=[TNAME[lv.type],...Object.keys(G.wx).map(w=>WNAME[w]),...G.inc.filter(q=>q.st===1).map(q=>WNAME[q.w]+' coming'),lv.p>=12&&!lv.boss?'Rough seas':'',G.egg&&G.egg.storm&&G.egg.storm.st>=1&&G.egg.storm.st<4?'Storm!':''].filter(Boolean).join(' · ')||'Calm';
  $('#hearts').innerHTML=[0,1,2].map(k=>`<svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="11" r="7.5" fill="none" stroke="${k<G.hearts?'#fff':'rgba(255,255,255,.25)'}" stroke-width="5"/>${k<G.hearts?'<path d="M11 3.5v3M11 15.5v3M3.5 11h3M15.5 11h3" stroke="#ff5a36" stroke-width="5"/>':''}</svg>`).join('');
  $('#timer').hidden=!lv.time;hudTime();$('#score').textContent=G.land.toLocaleString()+' pts';
 }
@@ -656,7 +745,7 @@ function sea(col,ph,off,alpha){cx.globalAlpha=alpha;cx.fillStyle=col;cx.beginPat
 function draw(){
  const l=cur(),k0=SK[G?l.sky0:l.sky],k1=SK[l.sky],f=G?G.skyMix:1,wl=waterY(),hz=wl-26,I=w=>G?G.wx[w]||0:0;
  const k={n:f>.5?k1.n:k0.n,sun:k1.sun||(f<1?k0.sun:null),sunA:k1.sun?1:1-f};for(const c of['t','b','far','sea','deep','hill'])k[c]=mixC(k0[c],k1[c],f);
- cx.setTransform(S*dpr,0,0,S*dpr,0,0);
+ {const sh=G&&G.shake>.02?G.shake*7:0;cx.setTransform(S*dpr,0,0,S*dpr,(Math.random()-.5)*sh*S*dpr,(Math.random()-.5)*sh*S*dpr)}
  const g=cx.createLinearGradient(0,0,0,wl);g.addColorStop(0,k.t);g.addColorStop(1,k.b);cx.fillStyle=g;cx.fillRect(0,0,W,H);
  if(k.sun){const sx=W*.75,sy=wl*.36,sg=cx.createRadialGradient(sx,sy,10,sx,sy,120);sg.addColorStop(0,k.sun);sg.addColorStop(.3,k.sun+'88');sg.addColorStop(1,k.sun+'00');cx.globalAlpha=k.sunA;cx.fillStyle=sg;cx.fillRect(0,0,W,wl);cx.fillStyle=k.sun;cx.beginPath();cx.arc(sx,sy,30,0,7);cx.fill();cx.globalAlpha=1}
  if(k.n==='night'){cx.fillStyle='#fff';for(let i=0;i<40;i++){cx.globalAlpha=.3+.5*Math.abs(Math.sin(t+i));cx.fillRect((i*89)%W,(i*53)%(wl*.7),1.6,1.6)}cx.globalAlpha=1;cx.fillStyle='#f4f1dc';cx.beginPath();cx.arc(W*.78,wl*.3,22,0,7);cx.fill();cx.fillStyle=k.t;cx.beginPath();cx.arc(W*.78+10,wl*.3-6,20,0,7);cx.fill()}
@@ -669,16 +758,21 @@ function draw(){
  const beamA=Math.sin(t*.7)*.5+.25;
  if(['dusk','storm','night','fog'].includes(k.n)){cx.fillStyle='rgba(255,230,150,.2)';cx.beginPath();cx.moveTo(63,hz-55);cx.lineTo(63+520*Math.cos(beamA-.09),hz-55+520*Math.sin(beamA-.09));cx.lineTo(63+520*Math.cos(beamA+.09),hz-55+520*Math.sin(beamA+.09));cx.fill();cx.fillStyle='#ffe696';cx.beginPath();cx.arc(63,hz-55,3.5,0,7);cx.fill()}
  cx.fillStyle=k.far;cx.fillRect(0,hz,W,wl);
+ if(G&&G.egg&&G.egg.whale&&G.egg.whale.t0&&!G.egg.whale.done){const w=G.egg.whale,e=(t-w.t0)/6,yy=hz+20-Math.sin(e*Math.PI)*15;cx.fillStyle='#2b4a5e';cx.beginPath();cx.ellipse(w.x,yy,34,12,0,Math.PI,0);cx.fill();cx.beginPath();cx.moveTo(w.x+28,yy);cx.quadraticCurveTo(w.x+42,yy-12,w.x+54,yy-20);cx.lineTo(w.x+44,yy-4);cx.closePath();cx.fill();if(e>.2&&e<.65){cx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<10;i++){const a=-Math.PI/2+(i-4.5)*.16,r=(e-.2)*110;cx.beginPath();cx.arc(w.x-12+Math.cos(a)*r*.45,yy-10+Math.sin(a)*r,2.2,0,7);cx.fill()}}}
  sea(k.far,2.1,-14,1);sea(k.sea,1,-5,1);
+ if(G&&G.stormI){cx.fillStyle=`rgba(10,18,30,${.45*G.stormI})`;cx.fillRect(0,0,W,H)}
+ if(I('snow')){cx.fillStyle=`rgba(235,242,248,${.25*I('snow')})`;cx.fillRect(0,0,W,wl)}
+ if(G&&G.egg&&G.egg.berg&&G.egg.berg.st>=1&&G.egg.berg.st<3){const b=G.egg.berg,y=wy(b.x)+4;cx.save();cx.translate(b.x,y);cx.fillStyle='#eef8fc';cx.strokeStyle='#8fc0d6';cx.lineWidth=2.5;cx.lineJoin='round';cx.beginPath();cx.moveTo(-46,6);cx.lineTo(-36,-26);cx.lineTo(-20,-40);cx.lineTo(-6,-64);cx.lineTo(10,-40);cx.lineTo(26,-50);cx.lineTo(46,6);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#bfe3f0';cx.beginPath();cx.moveTo(-6,-64);cx.lineTo(10,-40);cx.lineTo(4,6);cx.lineTo(-12,6);cx.closePath();cx.fill();cx.restore()}
  if(G){
   if(G.hulls.length>1){const a=toWorld(G.hulls[0],-100,-6),b=toWorld(G.hulls[1],95,-8);cx.strokeStyle='#e9dcc0';cx.lineWidth=3;cx.beginPath();cx.moveTo(a.x,a.y);cx.quadraticCurveTo((a.x+b.x)/2,Math.max(a.y,b.y)+28,b.x,b.y);cx.stroke()}
-  for(const h of G.hulls){cx.save();cx.translate(h.x,h.by);cx.rotate(h.ang);ART[h.id]();
+  for(const h of G.hulls){cx.save();cx.translate(h.x,h.by);cx.rotate(h.ang);ART[h.id]();if(h===G.hulls[0])drawCaptain(h);if(I('snow')>.05){cx.fillStyle='#fff';rr(-h.D.half+2,-3.5*I('snow'),2*h.D.half-4,4.5*I('snow'),2);cx.fill()}
    if(G.slick===2){cx.fillStyle='rgba(230,246,255,.75)';cx.fillRect(-h.D.half+6,-2,2*h.D.half-12,5)}
    if(h===G.hulls[0])for(const mk of G.marks){cx.fillStyle=mk.on?'rgba(63,208,201,.9)':'rgba(255,255,255,.85)';cx.fillRect(mk.x-22,-3,44,4);cx.strokeStyle=mk.on?'#3fd0c9':'#fff';cx.lineWidth=2;cx.setLineDash([4,4]);cx.strokeRect(mk.x-22,-46,44,43);cx.setLineDash([])}
    cx.restore()}
   if(G.lv.tower){const h0=G.hulls[0],ly=h0.by-G.lv.tower;cx.strokeStyle=G.reach?'#3fd0c9':'#fff';cx.lineWidth=3;cx.setLineDash([10,8]);cx.beginPath();cx.moveTo(h0.x-160,ly);cx.lineTo(h0.x+160,ly);cx.stroke();cx.setLineDash([]);cx.fillStyle='#ffc43d';cx.beginPath();cx.moveTo(h0.x+160,ly);cx.lineTo(h0.x+160,ly-26);cx.lineTo(h0.x+184,ly-19);cx.lineTo(h0.x+160,ly-12);cx.fill()}
   const worst=G.hulls.reduce((a,h)=>Math.max(a,Math.abs(h.ang)/h.D.stab),0),fear=worst>.6||G.sunk||G.dive;
   for(const b of G.bodies)cargo(b.k,b.position.x,b.position.y,b.angle,fear||b.speed>3.5,1,b.blink,b.col);
+  if(I('snow')>.05){const s=I('snow');cx.fillStyle='#fff';cx.strokeStyle='#fff';for(const b of G.bodies){const o=T[b.k];cx.save();cx.translate(b.position.x,b.position.y);cx.rotate(b.angle);if(o.r){cx.lineWidth=3.5*s;cx.beginPath();cx.arc(0,0,o.r+1,Math.PI*1.15,Math.PI*1.85);cx.stroke()}else{rr(-o.w/2,-o.h/2-3.5*s,o.w,4.5*s,2);cx.fill()}cx.restore()}}
   cx.textAlign='center';for(const p of G.pops){const tx=p.txt||['Perfect!','Great','Good','Off plan'][p.g],col=['#ffd166','#3fd0c9','#ffffff','#ff8a7a','#ff8a7a'][p.g],sz=p.g===0?26:20;cx.globalAlpha=Math.min(1,p.l*2);cx.font=`${sz}px "Lilita One",sans-serif`;cx.lineWidth=5;cx.strokeStyle='rgba(7,59,76,.85)';cx.strokeText(tx,p.x,p.y);cx.fillStyle=col;cx.fillText(tx,p.x,p.y);cx.globalAlpha=1}
   if(G.slots.length){const nextK=G.held&&G.held.k;let pulsed=0;
    for(const sl of G.slots){const h=G.hulls[sl.h],o=T[sl.k],hot=!sl.on&&sl.k===nextK&&!pulsed;if(hot)pulsed=1;cx.save();cx.translate(h.x,h.by);cx.rotate(h.ang);cx.translate(sl.x,sl.y);
@@ -691,8 +785,11 @@ function draw(){
   cx.restore();
  }
  sea(k.deep,0,8,.9);
+ if(G&&G.egg&&G.egg.berg&&G.egg.berg.st>=1&&G.egg.berg.st<3){const b=G.egg.berg;cx.fillStyle='rgba(190,230,245,.3)';cx.beginPath();cx.ellipse(b.x,wy(b.x)+34,72,30,0,0,7);cx.fill()}
  cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=2.5;cx.beginPath();for(let x=-10;x<=W+10;x+=8)x<0?cx.moveTo(x,wy(x)+8):cx.lineTo(x,wy(x)+8);cx.stroke();
  if(!G)return;
+ if(I('snow')){cx.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<90*I('snow');i++){const x=((i*47+Math.sin(t*.8+i)*24+t*12)%(W+20)+W+20)%(W+20)-10,y=(i*71+t*(28+i%5*6))%H;cx.beginPath();cx.arc(x,y,1.4+i%3*.8,0,7);cx.fill()}}
+ {const c=G.capt,C=CAPT[G.hulls[0].id];if(c&&C&&c.y>.6&&c.say){const h=G.hulls[0],p=toWorld(h,C.at[0],C.at[1]-(h.D.span>320?92:76));cx.font='800 13px Nunito,sans-serif';const tw=cx.measureText(c.say).width,bw=tw+18,bx=Math.max(8,Math.min(W-bw-8,p.x-bw/2)),by2=p.y-26;cx.globalAlpha=Math.min(1,(c.y-.6)*2.5);cx.fillStyle='#fff';cx.strokeStyle='#073b4c';cx.lineWidth=2;rr(bx,by2,bw,26,12);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(p.x-6,by2+25);cx.lineTo(p.x,by2+34);cx.lineTo(p.x+6,by2+25);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(p.x-6,by2+26);cx.lineTo(p.x,by2+34);cx.lineTo(p.x+6,by2+26);cx.stroke();cx.fillStyle='#073b4c';cx.textAlign='left';cx.fillText(c.say,bx+9,by2+17.5);cx.globalAlpha=1}}
  cx.fillStyle='#fff';for(const p of G.fx){cx.globalAlpha=Math.max(0,p.l);cx.beginPath();cx.arc(p.x,p.y,3*p.l+1,0,7);cx.fill()}cx.globalAlpha=1;
  for(const p of G.smoke){cx.fillStyle=`rgba(70,78,86,${.5*p.l})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
  const by=beamY();
@@ -754,7 +851,7 @@ function fleet(){
  G=null;W=400;resize();mode='fleet';$('#hud').hidden=true;$('#tot').innerHTML=`${cap(true)}${totCaps()}/297`;$('#rank').innerHTML=rankHTML();
  const tc=totCaps();
  $('#boats').innerHTML=BOATS.map((B,b)=>{const first=b*14+1,lk=!boatOpen(b);
-  return`<button class="boat" data-b="${b}"><canvas></canvas><div><h4>${B.name}${lk?'<span class="pv">Taster</span>':''}</h4><p>Ports ${first}–${first+13}. ${B.blurb}</p><div class="st">${cap(true)}${lk?`${UNLOCK[b]-tc} more caps to unlock · try port ${first} now`:`${boatCaps(b)}/42`}</div></div></button>`}).join('')+
+  return`<button class="boat" data-b="${b}"><canvas></canvas><div><h4>${B.name}${lk?'<span class="pv">Taster</span>':''}</h4><p>Ports ${first}–${first+13}. ${B.blurb} Captain: ${CAPT[B.id].name}.</p><div class="st">${cap(true)}${lk?`${UNLOCK[b]-tc} more caps to unlock · try port ${first} now`:`${boatCaps(b)}/42`}</div></div></button>`}).join('')+
   `<button class="boat" data-b="99" ${isOpen(99)?'':'disabled'}><canvas></canvas><div><h4>Port 99: The Convoy</h4><p>Two boats in one hurricane. The final port.</p><div class="st">${cap(true)}${isOpen(99)?`${caps(99)}/3`:'Unlock every boat and beat port 98'}</div></div></button>`;
  [...document.querySelectorAll('#boats canvas')].forEach((c,i)=>thumb(c,i<7?(i===1?['tug','barge']:[BOATS[i].id]):['fish','tug']));
  show('fleet');
@@ -810,7 +907,7 @@ let last=performance.now(),acc=0;
 function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=16.67){step();acc-=16.67}draw();requestAnimationFrame(frame)}
 resize();title();requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__keel={start,drop,recipe,fleet,ports,get G(){return G},P,HULL};
+window.__keel={capt,start,drop,recipe,fleet,ports,get G(){return G},P,HULL};
 }
 </script>
 </body>

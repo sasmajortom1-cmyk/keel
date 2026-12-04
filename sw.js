@@ -1,5 +1,5 @@
 // Keel offline support: the game works without signal; the crew board needs a connection.
-const CACHE = "keel-v1";
+const CACHE = "keel-v2";
 const SHELL = ["/", "/index.html", "/matter.min.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
