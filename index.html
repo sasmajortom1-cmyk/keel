@@ -323,7 +323,7 @@ function recipe(n){
  else{const pool=B.pool.slice();for(let k=0;k<r[1];k++)w.push(pool.splice(Math.floor(rand()*pool.length),1)[0])}
  if(vet&&!w.length&&B.pool.length)w=[B.pool[(p+b)%B.pool.length]];
  const tier=Math.max(p<3?0:p<6?1:p<9?2:p<12?3:4,vet?Math.min(2,b):0),mix=B.cargo.slice(0,tier+1).flat();
- const type=p===14?B.boss.type:r[0],plan=type==='plan'?B.plans[p]:null,c0=vet?r[3]+1+Math.min(3,b):r[3],c=plan?plan.length:B.dive&&type!=='tower'?Math.max(4,Math.round(c0*.7)):c0,mul=r[2]*(1+b*(type==='plan'||type==='tower'?.05:.09));
+ const type=p===14?B.boss.type:r[0],plan=type==='plan'?B.plans[p]:null,c0=vet&&!B.dive?r[3]+1+Math.min(3,b):r[3],c=plan?plan.length:B.dive&&type!=='tower'?Math.max(4,Math.round(c0*.7)):c0,mul=r[2]*(1+b*(type==='plan'||type==='tower'?.05:.09));
  const queue=plan?plan.map(q=>q[0]):(()=>{const pool=type==='tower'?mix.filter(k=>k!=='barrel'&&k!=='tank'):mix,q=[];let br=0;const cap=Math.max(1,Math.floor(c/4));for(let k=0;k<c;k++){let x=k===0?pool[0]:pool[Math.floor(rand()*pool.length)];if(x==='barrel'&&(br>=cap||q[k-1]==='barrel')){const alt=pool.filter(y=>y!=='barrel');x=alt[Math.floor(rand()*alt.length)]||'crate'}if(x==='barrel')br++;q.push(x)}return q})();
  let w0=[],inc=[];const at=f=>Math.max(1,Math.min(c-1,Math.round(c*f)));
  if(p>=4&&p<=6)inc=[{w:w[0],at:at(.4)}];
@@ -332,7 +332,7 @@ function recipe(n){
  let tip=p===1?B.intro:p===14?B.boss.tip:(B.tips&&B.tips[p])||TTIP[type]||'';
  if(p===12)tip='Rough seas. Drop when she levels.';
  if(type==='plan'&&p===6)tip=TTIP.plan;
- let time=0;if(type==='timed')time=c*4.5+6;if(B.dive)time=p===14?c*5.5+8:type==='plan'?c*12+20:c*6+10;
+ let time=0;if(type==='timed')time=c*4.5+6;if(B.dive)time=p===14?c*5.5+8:type==='plan'?c*12+20:c*8+14;
  return{n,b,p,B,name:B.names[p-1],type,boss:p===14,w,a:5*mul*(type==='tower'?.45:type==='plan'?.55:1),s:.8+mul*.25,c,queue,sky:skyFor(w,B,p),sky0:skyFor(w0,B,p),w0,inc,tip,time,
   marks:type==='marks'?2:0,tower:type==='tower'?(p<8?85:110):0,plan,spares:plan?(p===14?4:p<10?2:1):0,wind:w.includes('wind')?(p===14?1.4:1):0,
   hulls:B.hulls?B.hulls(p):[{id:B.id,x:(B.ww?B.ww(p):400)/2}],ww:B.ww?B.ww(p):400};
