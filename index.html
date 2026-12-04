@@ -317,12 +317,13 @@ function recipe(n){
   return{n,b:7,p:1,B:{id:'convoy',name:'The Convoy',boss:{}},name:'The Convoy',type:'plan',boss:true,final:true,w:['wind','rogue'],w0:['wind'],inc:[{w:'rogue',at:4}],a:5,s:1.3,c:plan.length,queue:plan.map(q=>q[0]),sky:4,sky0:4,
    tip:'The final port. Two boats, one hurricane.',time:0,marks:0,tower:0,plan,spares:4,wind:.6,hulls:[{id:'fish',x:170},{id:'tug',x:480}],ww:640}}
  const b=Math.floor((n-1)/14),p=(n-1)%14+1,B=BOATS[b],r=R[p],rand=rng(n*7919+3);
- let w=[];
+ let w=[];const vet=b>=1&&p<=3;
  if(p===14)w=B.boss.w.slice();
  else if(p>=4&&p<=6)w=[B.pool[p-4]];
  else{const pool=B.pool.slice();for(let k=0;k<r[1];k++)w.push(pool.splice(Math.floor(rand()*pool.length),1)[0])}
- const tier=p<3?0:p<6?1:p<9?2:p<12?3:4,mix=B.cargo.slice(0,tier+1).flat();
- const type=p===14?B.boss.type:r[0],plan=type==='plan'?B.plans[p]:null,c=plan?plan.length:B.dive&&type!=='tower'?Math.max(4,Math.round(r[3]*.7)):r[3],mul=r[2]*(1+b*.05);
+ if(vet&&!w.length&&B.pool.length)w=[B.pool[(p+b)%B.pool.length]];
+ const tier=Math.max(p<3?0:p<6?1:p<9?2:p<12?3:4,vet?Math.min(2,b):0),mix=B.cargo.slice(0,tier+1).flat();
+ const type=p===14?B.boss.type:r[0],plan=type==='plan'?B.plans[p]:null,c0=vet?r[3]+1+Math.min(3,b):r[3],c=plan?plan.length:B.dive&&type!=='tower'?Math.max(4,Math.round(c0*.7)):c0,mul=r[2]*(1+b*(type==='plan'||type==='tower'?.05:.09));
  const queue=plan?plan.map(q=>q[0]):(()=>{const pool=type==='tower'?mix.filter(k=>k!=='barrel'&&k!=='tank'):mix,q=[];let br=0;const cap=Math.max(1,Math.floor(c/4));for(let k=0;k<c;k++){let x=k===0?pool[0]:pool[Math.floor(rand()*pool.length)];if(x==='barrel'&&(br>=cap||q[k-1]==='barrel')){const alt=pool.filter(y=>y!=='barrel');x=alt[Math.floor(rand()*alt.length)]||'crate'}if(x==='barrel')br++;q.push(x)}return q})();
  let w0=[],inc=[];const at=f=>Math.max(1,Math.min(c-1,Math.round(c*f)));
  if(p>=4&&p<=6)inc=[{w:w[0],at:at(.4)}];
