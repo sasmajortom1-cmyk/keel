@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Keel</title>
+<meta name="description" content="Stack the cargo. Keep her upright. A boat-loading game of 99 ports.">
+<meta name="theme-color" content="#073b4c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Keel">
+<meta property="og:title" content="Keel"><meta property="og:description" content="Stack the cargo. Keep her upright."><meta property="og:image" content="og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, salty, a toy-boat poster you can play.
+   IDEA: a voyage of 99 ports across seven boats; earn captain's caps, climb from Deckhand to Admiral.
+   PICTURE: the boat, crane and wobbling cargo fill the whole screen; the fleet reads like a shipyard catalogue.
+   COLOUR and TYPE: sea teal and deep navy, buoy orange accent, warm wood, brass for caps; Lilita One + Nunito.
+   LAYOUT: full-bleed game; slim HUD on top; overlays for title, fleet, ports and result cards. */
+:root{color-scheme:light dark;--bg:light-dark(#bfe6ea,#04121a);--deep:#073b4c;--buoy:#ff5a36;--sun:#ffd166;--card:light-dark(#fffdf8,#0e2a37);--cink:light-dark(#073b4c,#e8f6f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(120% 80% at 50% 0%,light-dark(#e7f7f8,#0b2b38),var(--bg));font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--cink)}
+#app{position:relative;width:100%;max-width:520px;height:100dvh;margin:0 auto;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#5ec8ec}
+@media(min-width:700px){#app{height:min(calc(100dvh - 40px),920px);margin:20px auto;border-radius:30px;box-shadow:0 0 0 10px #073b4c,0 30px 80px rgba(0,0,0,.35)}}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.btn{font-family:'Lilita One',sans-serif;font-size:22px;letter-spacing:.5px;color:#fff;background:var(--buoy);border:0;border-radius:18px;padding:12px 28px;min-height:52px;box-shadow:0 6px 0 #b8341b,0 10px 20px rgba(0,0,0,.2);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b8341b}
+.btn.alt{background:#fff;color:var(--deep);box-shadow:0 6px 0 #9cc4cc,0 10px 20px rgba(0,0,0,.15)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);z-index:5}
+.screen[hidden],#hud[hidden],#tip[hidden],#timer[hidden]{display:none}
+#title{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 10vh);text-align:center}
+.logo{font-family:'Lilita One',sans-serif;font-size:clamp(88px,30vw,132px);line-height:.9;color:#fff;text-shadow:0 7px 0 var(--deep),0 16px 30px rgba(7,59,76,.35);margin:0;transform:rotate(-4deg);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:rotate(3deg) translateY(6px)}}
+.tag{font-weight:900;font-size:18px;color:var(--deep);margin:22px 0 22px;background:rgba(255,255,255,.78);padding:6px 16px;border-radius:99px}
+.chips{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;display:flex;gap:8px;align-items:center}
+.chip{display:flex;align-items:center;gap:6px;white-space:nowrap;background:rgba(7,59,76,.62);color:#fff;border-radius:99px;padding:3px 14px 3px 4px;font-family:'Lilita One',sans-serif;font-size:19px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);backdrop-filter:blur(4px)}
+.chip svg{width:34px;height:28px;background:#fff;border-radius:50%;padding:3px}
+.chip.sc svg{background:#ffc43d}
+.chips .ic{margin-left:auto;background:rgba(7,59,76,.62);font-family:'Lilita One',sans-serif;font-size:22px}
+#title .logo{font-size:clamp(78px,24vw,112px);margin-top:calc(env(safe-area-inset-top) + 34px)}
+.rib{position:relative;margin-top:12px;background:linear-gradient(#ff7a4d,#e8472a);color:#fff;font-family:'Lilita One',sans-serif;font-size:22px;padding:5px 34px 7px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);text-shadow:0 2px 0 rgba(0,0,0,.25);filter:drop-shadow(0 4px 0 #9c2c15)}
+.xp{width:190px;height:12px;border-radius:9px;background:rgba(7,59,76,.35);margin-top:10px;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ffb02e);border-radius:9px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);transition:width 1.2s cubic-bezier(.2,1,.3,1)}
+.xpt{margin-top:4px;font-weight:900;font-size:13px;color:var(--deep);background:rgba(255,255,255,.75);border-radius:99px;padding:1px 10px}
+.play{position:relative;margin-top:18px;width:148px;height:148px;border:0;border-radius:50%;padding:0;background:none;animation:pp 1.6s ease-in-out infinite}
+@keyframes pp{50%{transform:scale(1.06)}}
+.play .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ff5a36 0 12.5%,#fff 0 25%,#ff5a36 0 37.5%,#fff 0 50%,#ff5a36 0 62.5%,#fff 0 75%,#ff5a36 0 87.5%,#fff 0);box-shadow:0 8px 0 #9c2c15,0 18px 30px rgba(7,59,76,.35);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.play .core{position:absolute;inset:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1a6f8a,#073b4c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.3),inset 0 4px 0 rgba(255,255,255,.15);overflow:hidden}
+.play .core::after{content:'';position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:rotate(20deg);animation:shine 3s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.play b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:36px;line-height:1}
+.play small{font-weight:900;font-size:13px;opacity:.85}
+.voy{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:rgba(4,30,42,.72);backdrop-filter:blur(6px);border-radius:24px;padding:10px 12px 12px;color:#fff}
+.vh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.vh b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:18px}
+.vh button{font-family:'Lilita One',sans-serif;font-size:16px;color:var(--deep);background:#ffd166;border:0;border-radius:99px;padding:5px 14px;min-height:34px;box-shadow:0 3px 0 #b58300}
+.track{position:relative;display:flex;justify-content:space-between;align-items:center}
+.track::before{content:'';position:absolute;left:20px;right:20px;top:50%;border-top:3px dashed rgba(255,255,255,.3)}
+.track .fill{position:absolute;left:20px;top:calc(50% - 2px);height:4px;background:linear-gradient(90deg,#ffd166,#ff5a36);border-radius:4px}
+.med{position:relative;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#0b8299;padding:0;display:grid;place-items:center;overflow:visible;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.med canvas{width:38px;height:38px;border-radius:50%}
+.med.lk{background:#3a5562;border-color:#6c8792}.med.lk canvas{opacity:.35;filter:grayscale(1)}
+.med.cur{border-color:#ffd166;box-shadow:0 0 0 4px rgba(255,209,102,.45),0 3px 0 rgba(0,0,0,.35);animation:pp 1.6s ease-in-out infinite}
+.med i{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:900;background:#ff5a36;color:#fff;border-radius:99px;padding:0 5px;white-space:nowrap}
+.med.fin{background:#073b4c;font-family:'Lilita One',sans-serif;font-size:15px;color:#ffd166}
+.vs{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:12px;font-weight:800;opacity:.85}
+.vs b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:18px;opacity:1;color:#ffd166}
+.crew{width:100%;max-width:460px;display:flex;flex-direction:column;gap:8px;padding-bottom:20px}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.1);border-radius:99px;padding:4px;width:100%;max-width:460px;margin-bottom:10px}
+.tabs button{flex:1;border:0;border-radius:99px;background:none;color:#fff;font-family:'Lilita One',sans-serif;font-size:17px;min-height:38px}
+.tabs button.on{background:#ffd166;color:var(--deep)}
+.mate{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.1);border-radius:18px;padding:8px 14px 8px 8px}
+.mate.me{border-color:#ffd166;background:rgba(255,209,102,.14)}
+.mate .pos{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:'Lilita One',sans-serif;font-size:19px;background:rgba(255,255,255,.12)}
+.mate .p1{background:#ffc43d;color:#5a3d00}.mate .p2{background:#d7e3ea;color:#2c3e48}.mate .p3{background:#e3a46b;color:#4a2a10}
+.mate b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:19px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mate small{font-size:12px;font-weight:800;opacity:.75}
+.mate .v{font-family:'Lilita One',sans-serif;font-size:20px;color:#ffd166;text-align:right;font-variant-numeric:tabular-nums}
+.mate .v small{display:block;color:#fff;font-family:Nunito,sans-serif}
+.join{width:100%;max-width:460px;display:flex;gap:8px;margin-bottom:12px}.join[hidden]{display:none}
+.join input{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:800;border:0;border-radius:14px;padding:10px 14px;min-height:46px}
+.join .btn{font-size:18px;padding:8px 18px;min-height:46px}
+.empty{text-align:center;font-weight:700;opacity:.75;padding:20px}
+.crewrec{font-size:13px;font-weight:900;opacity:.8;margin:-6px 0 12px}
+@media(max-height:700px){#title .logo{font-size:72px;margin-top:calc(env(safe-area-inset-top) + 28px)}.play{width:122px;height:122px}.play .core{inset:20px}.play b{font-size:30px}.vs{display:none}}
+.sea{background:linear-gradient(rgba(7,59,76,.92),rgba(4,30,42,.96));backdrop-filter:blur(6px);color:#e8f6f7;overflow-y:auto;touch-action:pan-y}
+.chead{display:flex;align-items:center;gap:12px;width:100%;max-width:460px;margin-bottom:12px}
+.chead h2{font-family:'Lilita One',sans-serif;font-weight:400;font-size:30px;line-height:1.1;margin:0;flex:1}
+.tot{display:flex;align-items:center;gap:5px;font-weight:900;color:var(--sun);white-space:nowrap}
+.tot svg{width:24px;height:19px}
+.ic{width:44px;height:44px;flex:none;border-radius:14px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:26px;line-height:1;display:grid;place-items:center}
+.rank{width:100%;max-width:460px;background:rgba(255,255,255,.08);border-radius:18px;padding:10px 14px;margin-bottom:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.rank svg{grid-row:span 2;width:46px;height:38px}
+.rank b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px;line-height:1.1}
+.rank small{font-size:12px;font-weight:700;opacity:.8}
+.bar{grid-column:1/-1;height:8px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffc43d,#ff5a36);border-radius:9px}
+.fleet{display:flex;flex-direction:column;gap:12px;width:100%;max-width:460px;padding-bottom:20px}
+.boat{display:grid;grid-template-columns:124px minmax(0,1fr);align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);border-radius:22px;padding:10px 14px 10px 6px;color:#fff;min-height:92px}
+.boat canvas{width:124px;height:68px}
+.boat h4{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;font-size:21px;line-height:1.1}
+.boat p{margin:2px 0 4px;font-size:13px;font-weight:700;opacity:.8;line-height:1.3}
+.boat .st{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;color:var(--sun)}
+.boat .st svg{width:20px;height:16px}
+.boat[disabled]{opacity:.45;cursor:default}
+.pv{display:inline-block;background:var(--buoy);color:#fff;font-family:Nunito,sans-serif;font-size:11px;font-weight:900;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;width:100%;max-width:460px;padding-bottom:24px}
+.lv{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);border-radius:20px;padding:10px 4px 9px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:148px}
+.lv:nth-child(3n+2){transform:translateY(14px)}
+.lv b{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-family:'Lilita One',sans-serif;font-size:21px;font-weight:400;background:repeating-linear-gradient(0deg,#ff5a36 0 12px,#fff 12px 25px);color:var(--deep);text-shadow:0 0 6px #fff;box-shadow:inset -6px -6px 0 rgba(0,0,0,.12),0 5px 0 rgba(0,0,0,.25)}
+.lv.boss b{background:repeating-linear-gradient(0deg,#ffc43d 0 12px,#073b4c 12px 25px);color:#fff;text-shadow:0 1px 3px #000}
+.lv span{font-size:13px;font-weight:900;line-height:1.15;text-align:center}
+.lv em{font-style:normal;font-size:11px;font-weight:700;opacity:.75;line-height:1.2;text-align:center}
+.lv .cp{display:flex;gap:2px}.lv .cp svg{width:18px;height:15px}
+.lv small{font-size:12px;font-weight:700;opacity:.8}
+.lv[disabled]{opacity:.36;cursor:default}.lv[disabled] b{background:#6c8792}
+#hud{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;align-items:flex-start;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;color:#fff;pointer-events:none}
+#hud .ic{pointer-events:auto;background:rgba(7,59,76,.45)}
+#hud .mid{flex:1;text-align:center;text-shadow:0 2px 0 rgba(7,59,76,.5)}
+#lvName{font-family:'Lilita One',sans-serif;font-size:20px;line-height:1.1}
+#cargo{font-weight:900;font-size:18px;line-height:1.25;margin-top:2px}
+#chips{font-weight:800;font-size:14px;opacity:.92}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:66px}
+#hearts{display:flex;gap:3px}
+#timer{font-family:'Lilita One',sans-serif;font-size:20px;background:rgba(7,59,76,.55);border-radius:10px;padding:0 9px;font-variant-numeric:tabular-nums}
+#timer.hot{background:var(--buoy);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+#tip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);z-index:4;background:rgba(255,255,255,.95);color:var(--deep);font-weight:900;padding:10px 18px;border-radius:16px;width:max-content;max-width:88%;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.2);transition:opacity .5s;pointer-events:none}
+#card{justify-content:center;background:rgba(4,30,42,.45);backdrop-filter:blur(3px)}
+.panel{background:var(--card);color:var(--cink);border-radius:28px;padding:26px 22px 24px;width:100%;max-width:340px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+.panel h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:38px;line-height:1.05;margin:0 0 6px}
+.panel p{margin:0 0 18px;font-weight:700;opacity:.8}
+.caps{display:flex;justify-content:center;gap:6px;margin:6px 0 12px}
+.caps svg{width:72px;height:58px;transform:scale(0) rotate(-20deg);animation:st .55s cubic-bezier(.2,1.8,.4,1) forwards}
+.caps svg:nth-child(2){animation-delay:.18s;margin-top:-14px}.caps svg:nth-child(3){animation-delay:.36s}
+@keyframes st{to{transform:scale(1) rotate(0)}}
+.promo{background:linear-gradient(90deg,#ffc43d,#ff8a3d);color:#3b2400;border-radius:14px;padding:8px 12px;margin:0 0 16px;font-weight:900;animation:pop .5s .6s cubic-bezier(.2,1.6,.4,1) backwards}
+.promo b{font-family:'Lilita One',sans-serif;font-weight:400;font-size:20px;display:block}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row .btn{font-size:19px;padding:10px 20px}
+.note{width:100%;max-width:460px;background:rgba(255,196,61,.14);border:2px solid rgba(255,196,61,.45);border-radius:16px;padding:10px 14px;margin:0 0 14px;font-weight:700;font-size:14px;line-height:1.4}
+.note[hidden]{display:none}.note b{color:var(--sun)}
+.tnote{background:#fff1cc;color:#5a3d00;border-radius:14px;padding:10px 12px;margin:0 0 16px;font-weight:800;font-size:14px;line-height:1.4}
+#help{justify-content:center;overflow-y:auto;touch-action:pan-y;background:rgba(4,30,42,.55);backdrop-filter:blur(3px)}
+.hrow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;text-align:left;margin:0 0 14px}
+.hrow svg{width:56px;height:46px}.hrow b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:19px;line-height:1.1}
+.hrow span{font-size:14px;font-weight:700;opacity:.85;line-height:1.35}
+.score{margin:2px 0 8px}.score b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+.score small{display:inline-block;margin-top:4px;font-weight:900;font-size:13px;color:#b8341b}
+.brk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;font-size:14px;font-weight:700;text-align:left;margin:0 auto 10px;max-width:250px;opacity:.85}
+.brk span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.nextc{font-size:13px;font-weight:900;opacity:.75;margin:0 0 14px}
+#score{font-family:'Lilita One',sans-serif;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(7,59,76,.5)}
+@media(prefers-reduced-motion:reduce){.logo,.panel,.caps svg,#timer.hot,.promo{animation:none;transform:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="hud" hidden>
+    <button class="ic" id="bBack" aria-label="Back to ports">‹</button>
+    <div class="mid"><div id="lvName"></div><div id="cargo"></div><div id="chips"></div></div>
+    <div class="rt"><div id="hearts"></div><div id="score">0</div><div id="timer" hidden></div></div>
+  </div>
+  <div id="tip" hidden></div>
+  <section class="screen" id="title">
+    <div class="chips"><span class="chip" id="cCaps"></span><span class="chip sc" id="cScore"></span><button class="chip" id="bCrew" style="margin-left:auto;border:0;cursor:pointer"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z M7 6H4a3 3 0 0 0 3 4 M17 6h3a3 3 0 0 1-3 4 M12 13v4 M8 20h8" fill="#ffc43d" stroke="#a86c00" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="crewT">Crew</span></button><button class="ic" id="bHelpT" aria-label="How Keel works" style="margin-left:0">?</button></div>
+    <h1 class="logo">KEEL</h1>
+    <div class="rib" id="rib">Deckhand</div>
+    <div class="xp"><i id="xpI"></i></div><div class="xpt" id="xpT"></div>
+    <button class="play" id="bPlay"><span class="ring"></span><span class="core"><b>Play</b><small id="playT">Port 1</small></span></button>
+    <div class="voy"><div class="vh"><b id="vTitle">Your voyage</b><button id="bFleetT">Fleet</button></div><div class="track" id="track"></div><div class="vs" id="vs"></div></div>
+  </section>
+  <section class="screen sea" id="fleet" hidden>
+    <div class="chead"><button class="ic" id="bHome" aria-label="Back to title">‹</button><h2>The fleet</h2><span class="tot" id="tot"></span><button class="ic" id="bHelp" aria-label="How Keel works">?</button></div>
+    <div class="rank" id="rank"></div>
+    <div class="fleet" id="boats"></div>
+  </section>
+  <section class="screen sea" id="ports" hidden>
+    <div class="chead"><button class="ic" id="bFleet" aria-label="Back to fleet">‹</button><h2 id="pTitle"></h2><span class="tot" id="pTot"></span></div>
+    <div class="note" id="pNote" hidden></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="screen sea" id="crew" hidden>
+    <div class="chead"><button class="ic" id="bCrewBack" aria-label="Back">‹</button><h2>The crew</h2></div>
+    <div class="note" id="crewNote" hidden></div>
+    <form class="join" id="join" hidden><input id="jName" maxlength="20" placeholder="Your captain's name" autocomplete="off"><button class="btn" type="submit">Join</button></form>
+    <div class="tabs"><button class="on" data-t="caps">Caps</button><button data-t="score">Score</button><button data-t="ports">Ports</button></div>
+    <div class="crew" id="board"></div>
+  </section>
+  <section class="screen" id="help" hidden><div class="panel">
+    <h3>How Keel works</h3>
+    <div class="hrow"><svg viewBox="0 0 60 48"><rect x="18" y="4" width="24" height="22" rx="3" fill="#e9a95a" stroke="#a8692c" stroke-width="2.5"/><path d="M30 26v6" stroke="#fff" stroke-width="3" stroke-dasharray="2 3"/><path d="M4 36h52l-6 9H10z" fill="#ff5a36" stroke="#7d2210" stroke-width="2"/></svg><div><b>Stack the cargo</b><span>Drag to aim the crane, let go to drop. Keep the boat level, and follow the dotted guide.</span></div></div>
+    <div class="hrow"><svg viewBox="0 0 60 48"><path d="M8 26c0-12 10-19 22-19s22 7 22 19z" fill="#fff" stroke="#14232b" stroke-width="2.5"/><path d="M8 26h44v7H8z" fill="#14232b"/><circle cx="30" cy="18" r="5.5" fill="#ffc43d" stroke="#a86c00" stroke-width="1.5"/></svg><div><b>Score for caps</b><span>Points for neat landings, a level boat and speed. A good score earns 2 caps, a great one 3.</span></div></div>
+    <div class="hrow"><svg viewBox="0 0 60 48"><circle cx="30" cy="24" r="15" fill="none" stroke="#fff" stroke-width="9"/><circle cx="30" cy="24" r="15" fill="none" stroke="#14232b" stroke-width="1.5"/><path d="M30 6v8M30 34v8M12 24h8M40 24h8" stroke="#ff5a36" stroke-width="8"/></svg><div><b>Three lifebuoys</b><span>The rings top right are your lives. Cargo overboard costs one. Lose all three and the port's over.</span></div></div>
+    <div class="hrow"><svg viewBox="0 0 60 48"><path d="M4 26h52l-7 14H11z" fill="#2f86d6" stroke="#0f2f57" stroke-width="2"/><rect x="12" y="12" width="14" height="14" rx="2" fill="#f7f4ec" stroke="#0f2f57" stroke-width="2"/><path d="M42 6v20M42 6l10 4-10 4" fill="#ffc43d" stroke="#0f2f57" stroke-width="2"/></svg><div><b>Caps unlock boats</b><span>Each new boat needs a caps total. Every boat's first port is a free taster, so try any of them now.</span></div></div>
+    <div class="hrow"><svg viewBox="0 0 60 48"><circle cx="30" cy="26" r="18" fill="#f5ecd7" stroke="#c98900" stroke-width="3"/><path d="M30 26l-10-8" stroke="#d8432a" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="26" r="3" fill="#14232b"/></svg><div><b>Watch the barometer</b><span>When it drops, weather is on its way. Stuck? Replay old ports for more caps.</span></div></div>
+    <div class="row"><button class="btn" id="bGotIt">Got it</button></div>
+  </div></section>
+  <section class="screen" id="card" hidden><div class="panel" id="panel"></div></section>
+</div>
+<script src="matter.min.js"></script>
+<script>
+{
+const {Engine,Bodies,Body,Composite,Events}=Matter;
+const $=s=>document.querySelector(s),app=$('#app'),cv=$('#cv'),mainCx=cv.getContext('2d');
+let cx=mainCx;
+const nc=document.createElement('canvas'),nx=nc.getContext('2d');
+let W=400,H=760,S=1,dpr=1,topPad=70,t=0,mode='title',G=null,eng=null,flash=0,curBoat=0;
+const RB=Bodies.rectangle;
+
+/* ---------- cargo ---------- */
+const T={
+ crate:{w:40,h:40,d:1,c:'#e9a95a',e:'#a8692c'},
+ small:{w:30,h:30,d:.9,c:'#58b6d0',e:'#2f7e96'},
+ long:{w:86,h:20,d:1,c:'#d49456',e:'#94592a'},
+ barrel:{r:19,d:1.1,c:'#b86b3c',e:'#7a3f1d'},
+ iron:{w:34,h:34,d:3,c:'#5b6874',e:'#2c353e'},
+ sack:{w:30,h:48,d:.8,c:'#e4cf9c',e:'#a88c52'},
+ pot:{w:36,h:28,d:.8,c:'#d98a45',e:'#8a4b1c'},
+ tank:{w:56,h:18,d:1.2,c:'#e9eef2',e:'#7b8a96'},
+ trunk:{w:44,h:30,d:.9,c:'#8c5a3c',e:'#4f2f1a'},
+ cont:{w:52,h:28,d:1.3,c:'#e04a3f',e:'#7a2219'},
+ jet:{w:66,h:18,d:1.1,c:'#a7b6c4',e:'#4d5d6b'},
+ heli:{w:50,h:26,d:1,c:'#f2b63d',e:'#8a6a1f'}
+};
+const CONT=['#e04a3f','#2f86d6','#f2a93b','#2fa79a','#8e5bd0'];
+const SK=[
+ {n:'dawn',t:'#ff9f8c',b:'#ffe2cf',sun:'#fff3c4',far:'#5a93a8',sea:'#1a8197',deep:'#0a5064',hill:'#c27f8e'},
+ {n:'day',t:'#41b8e6',b:'#c6effb',sun:'#fff6c8',far:'#3c9db3',sea:'#0b8299',deep:'#05506a',hill:'#4f9a8a'},
+ {n:'gold',t:'#f39a3e',b:'#ffe2a2',sun:'#fff3b3',far:'#4a8a96',sea:'#167286',deep:'#0a4757',hill:'#b8774c'},
+ {n:'dusk',t:'#352a5e',b:'#f2876b',sun:'#ffcf8a',far:'#4b6080',sea:'#204f6d',deep:'#0f2e45',hill:'#5a3e63'},
+ {n:'storm',t:'#26333f',b:'#7d8f9a',sun:null,far:'#3a5562',sea:'#23495b',deep:'#112e3b',hill:'#3a4650'},
+ {n:'night',t:'#081228',b:'#1d3157',sun:null,far:'#1f3a55',sea:'#16344d',deep:'#0a1d2e',hill:'#1b2a3f'},
+ {n:'fog',t:'#9fb1b8',b:'#e3eaeb',sun:null,far:'#7f9aa3',sea:'#4f7884',deep:'#2c5662',hill:'#8fa0a6'},
+ {n:'ice',t:'#8fc3df',b:'#eef7fb',sun:'#ffffff',far:'#6f9fb5',sea:'#3f7d96',deep:'#204f63',hill:'#e8f1f5'}
+];
+
+/* ---------- hulls: physics parts in local space (deck top = y 0), art, handling ---------- */
+const HULL={
+ fish:{parts:()=>[RB(0,7,250,14),RB(-98,-24,50,48),RB(121,-9,8,18)],stab:.62,K:.055,lift:26,half:130,span:300,marks:[-20,70],light:[-98,-92]},
+ tug:{parts:()=>[RB(0,7,200,14),RB(10,-30,56,60)],stab:.6,K:.06,lift:24,half:105,span:250,marks:[-70,70],light:[10,-96]},
+ barge:{parts:()=>[RB(0,6,190,12),RB(-91,-8,8,16),RB(91,-8,8,16)],stab:.62,K:.05,lift:14,half:100,span:210,marks:[-40,40],light:[0,-30]},
+ paddle:{parts:()=>[RB(0,7,240,14),RB(-20,-40,24,80),RB(-116,-5,8,10),RB(116,-5,8,10)],stab:.6,K:.055,lift:28,half:125,span:280,marks:[-72,50],light:[-20,-90]},
+ sub:{parts:()=>[RB(0,7,150,14),RB(104,15,64,10,{angle:.35}),RB(-104,15,64,10,{angle:-.35}),RB(40,-26,32,52)],stab:.52,K:.075,lift:12,half:140,span:320,marks:[-50,-5],light:[40,-58]},
+ box:{parts:()=>[RB(0,7,300,14),RB(130,-40,36,80),RB(-146,-10,8,20)],stab:.58,K:.02,lift:26,half:155,span:340,marks:[-90,40],light:[130,-86]},
+ tanker:{parts:()=>[RB(0,7,340,14),RB(-150,-34,40,68),...[-90,-20,50,120].map(x=>RB(x,-4,10,8))],stab:.5,K:.016,lift:12,half:175,span:370,marks:[-55,85],light:[-150,-74]},
+ carrier:{parts:()=>[RB(0,7,360,14),RB(70,-45,40,90)],stab:.55,K:.016,lift:28,half:185,span:390,marks:[-120,140],light:[70,-104]}
+};
+
+/* ---------- the fleet ---------- */
+const P8=(k,x,y,h=0)=>[k,x,y,h];
+const BOATS=[
+ {id:'fish',name:'Fishing boat',blurb:'Small and steady, with a rail at each end.',sky:[0,1,2],
+  pool:['rain','wind','fog'],cargo:[['small','crate'],['pot'],['long'],['barrel'],['sack']],
+  intro:'Drag to aim the hook. Let go to drop.',boss:{name:'The Big Haul',type:'plan',w:['wind','rain','rogue'],tip:'Boss port. Rogue waves! Watch for the warning.'},
+  names:['Mussel Cove','Gull Rock','Crab Quay','Kipper Lane','Lobster Pots','Herring Run','Low Tide','Saltmarsh','Smokehouse','Net Loft','Ebb Point','Black Swell','Squall Bank','The Big Haul'],
+  plans:{6:[P8('crate',0,-20,0),P8('crate',48,-20,0),P8('small',24,-55,0)],8:[P8('pot',-46,-14,0),P8('crate',0,-20,0),P8('crate',48,-20,0),P8('long',24,-50,0)],13:[P8('long',-24,-10,0),P8('crate',46,-20,0),P8('barrel',93,-19,0),P8('crate',-48,-40,0),P8('crate',0,-40,0),P8('small',46,-55,0),P8('long',-24,-70,0)],14:[P8('crate',-49,-20,0),P8('crate',-1,-20,0),P8('crate',47,-20,0),P8('barrel',94,-19,0),P8('long',-25,-50,0),P8('small',47,-55,0),P8('barrel',-25,-79,0)]}},
+ {id:'tug',name:'Tug',blurb:'A cabin mid-deck to stack around, then a barge in tow.',sky:[1,2,0],
+  hulls:p=>p<8?[{id:'tug',x:200}]:[{id:'tug',x:375},{id:'barge',x:130}],ww:p=>p<8?400:520,
+  pool:['rain','wind','night'],cargo:[['crate','small'],['sack'],['long'],['barrel'],['iron']],
+  intro:'A cabin sits mid-deck. Stack either side of it.',boss:{name:'Towline',type:'plan',w:['wind','night','rogue'],tip:'Boss port. A night tow with rogue waves.'},
+  tips:{8:'Now with a barge in tow. Two decks to balance.'},
+  names:['Harbour Mouth','Bollard Row','Fender Quay','Mooring Lines','Rope Walk','Towpath','Slack Water','Barge Basin','Warp Point','Heaving Line','Night Tow','Breakwater','Gale Tow','Towline'],
+  plans:{6:[P8('crate',-62,-20,0),P8('crate',66,-20,0),P8('small',66,-55,0)],8:[P8('crate',-24,-20,1),P8('crate',24,-20,1),P8('long',0,-50,1),P8('small',70,-15,0)],13:[P8('crate',-48,-20,1),P8('crate',0,-20,1),P8('crate',48,-20,1),P8('long',-24,-50,1),P8('crate',48,-60,1),P8('crate',-62,-20,0),P8('sack',70,-24,0)],14:[P8('crate',-48,-20,1),P8('crate',0,-20,1),P8('crate',48,-20,1),P8('long',-24,-50,1),P8('crate',48,-60,1),P8('barrel',-24,-79,1),P8('barrel',-62,-19,0),P8('crate',70,-20,0)]}},
+ {id:'paddle',name:'Paddle steamer',blurb:'A funnel splits the deck, and its smoke hides the drop.',sky:[2,0,1],smoke:1,
+  pool:['fog','wind','night'],cargo:[['trunk','small'],['crate'],['sack'],['long'],['barrel']],
+  intro:'The funnel splits the deck. Its smoke hides the drop.',boss:{name:'Last Crossing',type:'plan',w:['wind','fog','rogue'],tip:'Boss port. Smoke, fog and rogue waves.'},
+  names:['Pier Head','Promenade','Bandstand','Steamer Point','Ticket Hall','Boardwalk','Paddle Race','Funnel Smoke','Saloon Deck','Lantern Pier','Grand Regatta','Spray Bank','Old Lighthouse','Last Crossing'],
+  plans:{6:[P8('crate',-72,-20,0),P8('trunk',22,-15,0),P8('small',82,-15,0)],8:[P8('trunk',-72,-15,0),P8('trunk',20,-15,0),P8('trunk',72,-15,0),P8('long',46,-40,0)],13:[P8('crate',-70,-20,0),P8('crate',17,-20,0),P8('crate',65,-20,0),P8('long',41,-50,0),P8('trunk',-70,-55,0),P8('barrel',41,-79,0)],14:[P8('crate',-70,-20,0),P8('crate',17,-20,0),P8('crate',65,-20,0),P8('long',41,-50,0),P8('trunk',-70,-55,0),P8('barrel',41,-79,0),P8('small',-70,-85,0)]}},
+ {id:'sub',name:'Submarine',blurb:'Round hull. Load her before she dives.',sky:[3,1,0],dive:1,
+  pool:['night','fog','wind'],cargo:[['small','crate'],['tank'],['barrel'],['iron'],['long']],
+  intro:'Round hull. Load her before the dive timer runs out.',boss:{name:'Crash Dive',type:'load',w:['night','rogue'],tip:'Boss port. Night, rogue waves and a short dive clock.'},
+  names:['Sound Bay','Periscope Point','Ballast Quay','Sonar Reef','Trim Tank','Deep Sound','Silent Run','Hydrophone','Kelp Trench','Black Water','Pressure Line','Abyss Edge','Cold Front','Crash Dive'],
+  plans:{6:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('small',-28,-55,0)],8:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('tank',-28,-49,0),P8('small',-28,-73,0)],13:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('long',-28,-50,0),P8('tank',-28,-69,0),P8('small',-28,-93,0)]}},
+ {id:'box',name:'Container ship',blurb:'Boxes swing on the crane. Time the drop into the slots.',sky:[1,0,2],swing:1,ww:()=>440,
+  pool:['rogue','rain','wind'],cargo:[['cont'],['cont'],['crate'],['iron'],['cont']],
+  intro:'Containers swing on the crane. Time the drop.',boss:{name:'Full Stack',type:'plan',w:['wind','rain','rogue'],tip:'Boss port. Nine boxes, three high, in a gale.'},
+  names:['Gantry Quay','Twistlock','Reefer Row','Feeder Port','Bay Plan','Lashing Bridge','Straddle Yard','Stack Six','Hatch Cover','Rough Passage','Night Shift','Typhoon Lane','Heavy Lift','Full Stack'],
+  plans:{6:[P8('cont',-105,-14,0),P8('cont',-45,-14,0),P8('cont',-75,-42,0)],8:[P8('cont',-105,-14,0),P8('cont',-45,-14,0),P8('cont',15,-14,0),P8('cont',75,-14,0),P8('cont',-75,-42,0)],13:[P8('cont',-105,-14,0),P8('cont',-45,-14,0),P8('cont',15,-14,0),P8('cont',75,-14,0),P8('cont',-75,-42,0),P8('cont',-15,-42,0),P8('cont',45,-42,0),P8('cont',-45,-70,0)],14:[P8('cont',-105,-14,0),P8('cont',-45,-14,0),P8('cont',15,-14,0),P8('cont',75,-14,0),P8('cont',-75,-42,0),P8('cont',-15,-42,0),P8('cont',45,-42,0),P8('cont',-45,-70,0),P8('cont',15,-70,0)]}},
+ {id:'tanker',name:'Oil tanker',blurb:'Huge, low and heavy. A lost load costs two lifebuoys.',sky:[2,1,3],spill:2,ww:()=>460,
+  pool:['ice','night','rain'],cargo:[['barrel','crate'],['tank'],['iron'],['cont'],['long']],
+  intro:'Low and heavy. Every lost load costs two lifebuoys.',boss:{name:'Supertanker',type:'load',w:['ice','night','rogue'],tip:'Boss port. Ice, night and rogue waves.'},
+  names:['Jetty One','Manifold','Pump Room','Slop Tank','Ballast Run','Ice Field','Cargo Line','Deep Draught','Polar Route','Crude Bay','Long Haul','Black Squall','Frozen Strait','Supertanker'],
+  plans:{6:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('long',-20,-50,0)],8:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('crate',85,-20,0),P8('long',-20,-50,0),P8('small',85,-55,0)],13:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('crate',85,-20,0),P8('iron',149,-17,0),P8('cont',-20,-54,0),P8('cont',50,-54,0),P8('small',149,-49,0)]}},
+ {id:'carrier',name:'Aircraft carrier',blurb:'Park jets and helicopters around the island.',sky:[1,3,2],ww:()=>480,
+  pool:['lightning','wind','fog'],cargo:[['jet','crate'],['heli'],['cont'],['iron'],['jet']],
+  intro:'Park jets and helicopters around the island.',boss:{name:"Admiral's Gale",type:'plan',w:['wind','lightning','rogue'],tip:'Boss port. Lightning and rogue waves.'},
+  names:['Flight Deck','Arrestor Wire','Catapult','Hangar Bay','Plane Guard','Night Ops','Recovery','Ready Room','Island Watch','Fog Bank','Scramble','Storm Watch','Thunderhead',"Admiral's Gale"],
+  plans:{6:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('heli',128,-13,0)],8:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('heli',128,-13,0),P8('heli',128,-39,0)],13:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('jet',-105,-27,0),P8('jet',-31,-27,0),P8('heli',128,-13,0),P8('heli',128,-39,0)],14:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('jet',-105,-27,0),P8('jet',-31,-27,0),P8('jet',-68,-45,0),P8('heli',128,-13,0),P8('heli',128,-39,0)]}}
+];
+const R=[null,['load',0,1,4],['load',0,1.1,5],['marks',0,1.1,5],['load',1,1.15,6],['tower',1,1.2,9],['plan',1,1.25,0],['timed',0,1.2,6],['plan',1,1.3,0],['load',2,1.3,7],['tower',2,1.35,10],['timed',1,1.4,7],['load',1,1.8,7],['plan',2,1.9,0],['boss',3,1.8,9]];
+const WTIP={wind:'Wind drags falling cargo. The guide shows where.',rain:'Rain. The deck is slippery.',fog:'Fog. The guide fades early.',night:'Night. Watch for the lighthouse beam.',rogue:'Rogue waves! Watch for the warning.',ice:'Ice. Everything slides.',lightning:'Lightning strikes the tallest cargo.'};
+const TTIP={load:'Load it all and let it settle.',timed:'Timed port. Load before the tide turns.',marks:'Land cargo on every painted mark.',tower:'Stack up to the dotted line.',plan:'Loading plan. Fill every outline with the right cargo.'};
+const WNAME={wind:'Wind',rain:'Rain',fog:'Fog',night:'Night',rogue:'Rogue waves',ice:'Ice',lightning:'Lightning'};
+const TNAME={load:'',timed:'Timed',marks:'Marks',tower:'Tower',plan:'Plan',boss:'Boss'};
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+function skyFor(w,B,p){return w.includes('night')?5:w.includes('ice')?7:w.includes('rain')||w.includes('lightning')?4:w.includes('fog')?6:p===14?4:B.sky[p%3]}
+function recipe(n){
+ if(n===99){const plan=[P8('pot',-46,-14,0),P8('crate',0,-20,0),P8('crate',48,-20,0),P8('long',24,-50,0),P8('crate',-62,-20,1),P8('small',-62,-55,1),P8('crate',70,-20,1),P8('barrel',70,-59,1)];
+  return{n,b:7,p:1,B:{id:'convoy',name:'The Convoy',boss:{}},name:'The Convoy',type:'plan',boss:true,final:true,w:['wind','rogue'],w0:['wind'],inc:[{w:'rogue',at:3}],a:7,s:1.3,c:plan.length,queue:plan.map(q=>q[0]),sky:4,sky0:4,
+   tip:'The final port. Two boats, one hurricane.',time:0,marks:0,tower:0,plan,spares:2,wind:1.3,hulls:[{id:'fish',x:170},{id:'tug',x:480}],ww:640}}
+ const b=Math.floor((n-1)/14),p=(n-1)%14+1,B=BOATS[b],r=R[p],rand=rng(n*7919+3);
+ let w=[];
+ if(p===14)w=B.boss.w.slice();
+ else if(p>=4&&p<=6)w=[B.pool[p-4]];
+ else{const pool=B.pool.slice();for(let k=0;k<r[1];k++)w.push(pool.splice(Math.floor(rand()*pool.length),1)[0])}
+ const tier=p<3?0:p<6?1:p<9?2:p<12?3:4,mix=B.cargo.slice(0,tier+1).flat();
+ const type=p===14?B.boss.type:r[0],plan=type==='plan'?B.plans[p]:null,c=plan?plan.length:r[3],mul=r[2]*(1+b*.05);
+ const queue=plan?plan.map(q=>q[0]):Array.from({length:c},(_,k)=>k===0?mix[0]:mix[Math.floor(rand()*mix.length)]);
+ let w0=[],inc=[];const at=f=>Math.max(1,Math.min(c-1,Math.round(c*f)));
+ if(p>=4&&p<=6)inc=[{w:w[0],at:at(.4)}];
+ else if(w.length===1){if(rand()<.5)w0=[w[0]];else inc=[{w:w[0],at:at(.45)}]}
+ else if(w.length>1){const o=w.slice();w0=[o.shift()];o.forEach((x,i)=>inc.push({w:x,at:at((p===14?.3:.4)+(p===14?.3:.25)*i)}))}
+ let tip=p===1?B.intro:p===14?B.boss.tip:(B.tips&&B.tips[p])||TTIP[type]||'';
+ if(p===12)tip='Rough seas. Drop when she levels.';
+ if(type==='plan'&&p===6)tip=TTIP.plan;
+ let time=0;if(type==='timed')time=c*4.5+6;if(B.dive)time=p===14?c*4.4+6:c*5.5+8;
+ return{n,b,p,B,name:B.names[p-1],type,boss:p===14,w,a:5*mul*(type==='tower'||type==='plan'?.75:1),s:.8+mul*.25,c,queue,sky:skyFor(w,B,p),sky0:skyFor(w0,B,p),w0,inc,tip,time,
+  marks:type==='marks'?2:0,tower:type==='tower'?(p<8?120:170):0,plan,spares:plan?(p<10||p===14?2:1):0,wind:w.includes('wind')?(p===14?1.4:1):0,
+  hulls:B.hulls?B.hulls(p):[{id:B.id,x:(B.ww?B.ww(p):400)/2}],ww:B.ww?B.ww(p):400};
+}
+
+/* ---------- caps, ranks, progress ---------- */
+const RANKS=[[0,'Deckhand'],[12,'Bosun'],[35,'Third Mate'],[70,'First Mate'],[115,'Skipper'],[165,'Captain'],[225,'Commodore'],[280,'Admiral']];
+let P={s:{}};try{P=JSON.parse(localStorage.getItem('keel-v2'))||P}catch(e){}
+const save=()=>{try{localStorage.setItem('keel-v2',JSON.stringify(P))}catch(e){}};
+const caps=n=>P.s[n]||0,totCaps=()=>Object.values(P.s).reduce((a,b)=>a+b,0);
+const rankOf=c=>{let i=0;RANKS.forEach((r,k)=>{if(c>=r[0])i=k});return i};
+const boatCaps=b=>Array.from({length:14},(_,i)=>caps(b*14+i+1)).reduce((a,c)=>a+c,0);
+const earned=n=>n===1||caps(n-1)>0;
+const UNLOCK=[0,20,45,75,110,150,195];
+const boatOpen=b=>totCaps()>=UNLOCK[b];
+const isOpen=n=>{if(n===99)return boatOpen(6)&&caps(98)>0;const b=Math.floor((n-1)/14),p=(n-1)%14+1;return p===1||boatOpen(b)&&caps(n-1)>0};
+const cap=(on,gold)=>`<svg viewBox="0 0 60 48"><ellipse cx="30" cy="40" rx="26" ry="5" fill="${on?'rgba(0,0,0,.18)':'none'}"/><path d="M8 26c0-12 10-19 22-19s22 7 22 19z" fill="${on?'#fff':'rgba(140,160,170,.28)'}" stroke="${on?'#14232b':'none'}" stroke-width="2.5"/><path d="M8 26h44v7H8z" fill="${on?'#14232b':'rgba(140,160,170,.28)'}"/><path d="M6 33c8 7 28 9 40 2l6-2H6z" fill="${on?'#0b1820':'rgba(140,160,170,.2)'}"/>${on?`<circle cx="30" cy="18" r="5.5" fill="${gold||'#ffc43d'}" stroke="#a86c00" stroke-width="1.5"/><path d="M18 29h24" stroke="#ffc43d" stroke-width="2"/>`:''}</svg>`;
+
+/* ---------- crew: shared leaderboard and cloud save ---------- */
+let BOARD=[],crewTab='caps',crewLoaded=false,crewErr=false,MYPID='';const API='/api/board';
+const UID=(()=>{try{let id=localStorage.getItem('keel-id');if(!id){id=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('keel-id',id)}return id}catch(e){return ''}})();
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+(async()=>{try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('keel:'+UID));MYPID=[...new Uint8Array(d)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('');titleCrew();if(mode==='crew')renderCrew()}catch(e){}})();
+function cloudSave(){}
+function myRow(){const c=totCaps();return{name:String(P.name||'').slice(0,20),caps:c,score:Object.values(P.b||{}).reduce((a,v)=>a+v,0),ports:Object.keys(P.s).filter(k=>P.s[k]>0).length,rank:RANKS[rankOf(c)][1],best:P.b||{}}}
+let posting=false,postAgain=false;
+async function boardSave(){if(!P.name||!UID)return;if(posting){postAgain=true;return}posting=true;
+ try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:UID,...myRow()})});if(r.ok)await loadBoard()}catch(e){}
+ posting=false;if(postAgain){postAgain=false;boardSave()}}
+async function loadBoard(){try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();BOARD=Array.isArray(d)?d.map(x=>({...x,id:x.pid})):[];crewErr=false}catch(e){crewErr=true}crewLoaded=true;titleCrew();if(mode==='crew')renderCrew()}
+function crewBest(n){let b=null;for(const r of BOARD){const v=r.best&&r.best[n];if(v&&(!b||v>b.v))b={v,name:r.name,me:r.id===MYPID}}return b}
+function myPlace(){const s=[...BOARD].sort((a,b)=>(b.caps||0)-(a.caps||0)||(b.score||0)-(a.score||0));const i=s.findIndex(r=>r.id===MYPID);return i<0?0:i+1}
+function titleCrew(){const el=$('#crewT');if(!el)return;const p=myPlace();el.textContent=p?`#${p} Crew`:'Crew'}
+loadBoard();setInterval(()=>{if(!document.hidden&&(mode==='crew'||mode==='title'))loadBoard()},30000);
+function crew(){G=null;W=400;resize();mode='crew';$('#hud').hidden=true;renderCrew();show('crew')}
+function renderCrew(){
+ const note=$('#crewNote'),join=$('#join'),list=$('#board');
+ if(!P.name){note.hidden=false;note.innerHTML="<b>Join the crew.</b> Pick a captain's name and your caps and scores appear here for everyone playing.";join.hidden=false}
+ else if(crewErr){note.hidden=false;note.innerHTML='<b>Can\'t reach the crew board right now.</b> Your progress is safe on this phone. Try again in a moment.';join.hidden=true}
+ else{note.hidden=true;join.hidden=true}
+ const key=crewTab,rows=[...BOARD].filter(r=>r.name).sort((a,b)=>(b[key]||0)-(a[key]||0)||(b.score||0)-(a.score||0)).slice(0,50);
+ if(!rows.length){list.innerHTML=`<div class="empty">${crewLoaded?'No one on the board yet. Be the first.':'Loading the crew…'}</div>`;return}
+ list.innerHTML=rows.map((r,i)=>`<div class="mate${r.id===MYPID?' me':''}"><span class="pos${i<3?' p'+(i+1):''}">${i+1}</span><div><b>${esc(r.name)}${r.id===MYPID?' (you)':''}</b><small>${esc(r.rank||'Deckhand')} · ${(+r.ports||0)} ports</small></div><div class="v">${key==='caps'?(+r.caps||0):key==='score'?(+r.score||0).toLocaleString():(+r.ports||0)}<small>${key==='caps'?'caps':key==='score'?'points':'ports'}</small></div></div>`).join('');
+}
+/* ---------- audio ---------- */
+let ac=null;
+function tone(f,d,type='sine',v=.12,f2=0,delay=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)}catch(e){}}
+const sThunk=()=>tone(150,.12,'square',.05,60),sSplash=()=>{tone(700,.35,'triangle',.08,90);tone(300,.25,'sine',.06,70,.05)},sDrop=()=>tone(520,.08,'sine',.06,300);
+const sWin=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.09,0,i*.11)),sLose=()=>[392,330,262].forEach((f,i)=>tone(f,.35,'sawtooth',.05,0,i*.16));
+const sHorn=()=>{tone(110,.9,'sawtooth',.06);tone(165,.9,'sawtooth',.04)},sTick=()=>tone(1200,.04,'square',.03),sBolt=()=>{tone(90,.6,'sawtooth',.09,40);tone(1800,.08,'square',.04,200)};
+const sPromo=()=>[392,523,659,784,1046,1318].forEach((f,i)=>tone(f,.3,'triangle',.08,0,.7+i*.09));
+
+/* ---------- world ---------- */
+function resize(){const r=app.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);cv.width=nc.width=r.width*dpr;cv.height=nc.height=r.height*dpr;S=r.width/W;H=r.height/S;const hd=$('#hud');topPad=((hd.hidden?84:hd.offsetHeight)+4)/S}
+addEventListener('resize',resize);
+const cur=()=>G?G.lv:{a:5,s:1,sky:BOATS[curBoat]?BOATS[curBoat].sky[0]:1};
+const waterY=()=>H*.74;
+function wy(x,ph=0){const l=cur(),A=l.a;let y=waterY()+A*Math.sin(x*.018+t*l.s+ph)+A*.45*Math.sin(x*.041-t*l.s*1.6+ph*2);if(G&&G.rg&&G.rg.amp)y-=G.rg.amp*Math.exp(-(((x-G.rg.x)/80)**2));return y}
+const gaugeY=()=>topPad+26,beamY=()=>topPad+66;
+const toLocal=(h,x,y)=>{const c=Math.cos(-h.ang),s=Math.sin(-h.ang),dx=x-h.x,dy=y-h.by;return{x:dx*c-dy*s,y:dx*s+dy*c}};
+const toWorld=(h,x,y)=>{const c=Math.cos(h.ang),s=Math.sin(h.ang);return{x:h.x+x*c-y*s,y:h.by+x*s+y*c}};
+const hullAt=x=>G.hulls.reduce((a,h)=>Math.abs(h.x-x)<Math.abs(a.x-x)?h:a,G.hulls[0]);
+
+/* ---------- game ---------- */
+function start(n){
+ const lv=recipe(n);if(lv.b<7)curBoat=lv.b;
+ W=lv.ww;eng=Engine.create();eng.gravity.y=1;eng.positionIterations=14;eng.velocityIterations=12;
+ const wx={};for(const w of lv.w0)wx[w]=1;const slick=wx.ice?2:wx.rain?1:0;
+ const hulls=lv.hulls.map(hs=>{const D=HULL[hs.id],parts=D.parts();for(const q of parts){q.friction=[1,.3,.06][slick];q.frictionStatic=[2,.4,.08][slick];q.restitution=0}
+  const body=Body.create({parts});Body.setStatic(body,true);Composite.add(eng.world,body);
+  return{id:hs.id,D,x:hs.x,body,c0:{x:body.position.x,y:body.position.y},load:0,extra:0,sink:0,sinkY:0,ang:0,by:wy(hs.x)-D.lift,pby:0,bvy:0}});
+ const marks=lv.marks?HULL[lv.hulls[0].id].marks.map(x=>({x,on:0})):[];
+ G={n,lv,B:lv.B,hulls,queue:lv.queue.slice(),bodies:[],hearts:3,held:null,hx:W/2,tx:W/2,hv:0,th:0,thv:0,dive:0,sunk:0,settle:0,cool:30,fx:[],smoke:[],drag:false,time:lv.time,marks,
+  slots:(lv.plan||[]).map(([k,x,y,h])=>({k,x,y,h:h||0,on:0})),spares:lv.spares,rg:null,rgNext:t+7+Math.random()*3,bolt:null,ltNext:t+6+Math.random()*3,slick,wx,inc:lv.inc.map(q=>({...q,st:0})),dropped:0,land:0,keelS:0,playS:0,t0:t,spares0:lv.spares,pops:[],skyMix:lv.sky===lv.sky0?1:0,baro:1-.3*lv.w0.length,lastTick:0,oc:0};
+ Events.on(eng,'collisionStart',e=>{for(const p of e.pairs){const a=p.bodyA,b=p.bodyB;if(Math.hypot(a.velocity.x-b.velocity.x,a.velocity.y-b.velocity.y)>2.5&&t-(G.lt||0)>.08){G.lt=t;sThunk()}}});
+ mode='play';show('');$('#hud').hidden=false;hud();resize();
+ const tip=$('#tip');tip.textContent=lv.tip;tip.hidden=false;tip.style.opacity=1;clearTimeout(start.tt);start.tt=setTimeout(()=>tip.style.opacity=0,4000);
+}
+const swing=()=>G&&G.B.swing;
+const rope=()=>swing()?64:26;
+function nextCargo(){if(!G.queue.length)return;G.held={k:G.queue.shift(),col:CONT[Math.floor(Math.random()*CONT.length)]};G.th=swing()?(Math.random()<.5?-.5:.5):0;G.thv=0;hud()}
+const half=k=>T[k].r||T[k].h/2;
+function drop(){
+ if(!G||!G.held||mode!=='play')return;
+ const k=G.held.k,r=rope()+half(k),x=G.hx+Math.sin(G.th)*r,y=beamY()+Math.cos(G.th)*r,o=T[k],f=[1,.55,.25][G.slick];
+ const opt={density:.001*o.d,friction:(o.r?.6:.9)*f,frictionStatic:(o.r?.8:1.2)*f,restitution:.04,frictionAir:.012,angle:0};
+ const b=o.r?Bodies.circle(x,y,o.r,opt):RB(x,y,o.w,o.h,opt);
+ b.k=k;b.col=G.held.col;b.blink=Math.random()*5;Composite.add(eng.world,b);Body.setVelocity(b,{x:0,y:0});
+ G.bodies.push(b);G.dropped++;G.held=null;G.cool=G.time?22:32;G.settle=0;sDrop();hud();
+}
+const WARN={wind:'Wind picking up…',rain:'Rain on the way…',fog:'Fog rolling in…',night:'Night is falling…',rogue:'A big swell is building…',ice:'Temperature dropping…',lightning:'Thunder in the distance…'};
+function wxToast(msg){const tip=$('#tip');tip.textContent=msg;tip.hidden=false;tip.style.opacity=1;clearTimeout(start.tt);start.tt=setTimeout(()=>tip.style.opacity=0,3200)}
+function splash(x,y,n=14){for(let i=0;i<n;i++)G.fx.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*6-2,l:1})}
+function gustAt(tt){return G.lv.wind*(G.wx.wind||0)*(.6+.4*Math.sin(tt*.9))*(Math.sin(tt*.23)>-.4?1:.15)}
+function step(){
+ t+=1/60;flash*=.9;
+ if(!G)return;
+ const lv=G.lv,playing=mode==='play'&&!G.sunk&&!G.dive;
+ // weather rolling in
+ for(const q of G.inc){
+  if(q.st===0&&G.dropped>=q.at&&mode==='play'){q.st=1;q.t0=t;wxToast(WARN[q.w]);tone(660,.5,'sine',.06,330);tone(440,.6,'sine',.05,220,.25);hud()}
+  if(q.st===1&&t-q.t0>4){q.st=2;G.wx[q.w]=G.wx[q.w]||0;if(lv.p>=4&&lv.p<=6)wxToast(WTIP[q.w]);hud()}
+  if(q.st===2&&G.wx[q.w]<1)G.wx[q.w]=Math.min(1,G.wx[q.w]+1/200);
+ }
+ if(G.skyMix<1&&G.inc.some(q=>q.st===2))G.skyMix=Math.min(1,G.skyMix+1/260);
+ {const warn=G.inc.some(q=>q.st===1),tgt=Math.max(0,1-.3*Object.values(G.wx).reduce((a,v)=>a+v,0)-(warn?.25:0));G.baro+=(tgt-G.baro)*.02;
+  const sl=(G.wx.ice||0)>.5?2:(G.wx.rain||0)>.5?1:0;if(sl!==G.slick){G.slick=sl;for(const h of G.hulls)for(const q of h.body.parts){q.friction=[1,.3,.06][sl];q.frictionStatic=[2,.4,.08][sl]}for(const b of G.bodies){const o=T[b.k],f=[1,.55,.25][sl];b.friction=(o.r?.6:.9)*f;b.frictionStatic=(o.r?.8:1.2)*f}}}
+ // rogue waves
+ if((G.wx.rogue||0)>.5){
+  if(!G.rg&&t>G.rgNext&&mode==='play'){G.rg={x:-170,amp:0,warn:t};sHorn()}
+  if(G.rg&&t-G.rg.warn>2.2){G.rg.x+=2.7;G.rg.amp=Math.min(lv.boss?lv.a*1.9+10:lv.a*1.4+6,G.rg.amp+1.2);if(G.rg.x>W+180){G.rg=null;G.rgNext=t+9+Math.random()*5}}
+ }
+ // lightning
+ if((G.wx.lightning||0)>.5&&mode==='play'){
+  if(!G.ltWarn&&t>G.ltNext){G.ltWarn=t}
+  if(G.ltWarn&&t-G.ltWarn>1.1){G.ltWarn=0;G.ltNext=t+8+Math.random()*5;const top=G.bodies.reduce((a,b)=>!a||b.bounds.min.y<a.bounds.min.y?b:a,null);
+   const bx=top?top.position.x:W*.3+Math.random()*W*.4,by2=top?top.bounds.min.y:wy(bx);G.bolt={x:bx,y:by2,l:1,seed:Math.random()*99};flash=1;sBolt();
+   if(top)Body.applyForce(top,top.position,{x:(Math.random()<.5?-1:1)*top.mass*.0035,y:-top.mass*.002})}
+ }
+ if(G.bolt){G.bolt.l-=.06;if(G.bolt.l<=0)G.bolt=null}
+ // boats ride the wave
+ for(const h of G.hulls){
+  const L=Math.max(50,h.D.half*.6),slope=(wy(h.x+L)-wy(h.x-L))/(2*L);let m=0,tot=0;
+  for(const b of G.bodies){const dx=b.position.x-h.x;if(hullAt(b.position.x)===h&&b.position.y<h.by+6&&Math.abs(dx)<h.D.half+30){m+=b.mass*dx;tot+=b.mass}}
+  h.load+=(h.D.K*m/100-h.load)*.03;
+  if(h.sink){h.extra=Math.max(-1.9,Math.min(1.9,h.extra+h.sink*.03));h.sinkY+=.55}
+  if(G.dive)h.sinkY+=.45;
+  h.ang=Math.atan(slope)*.55+h.load+h.extra;h.pby=h.by;h.by=wy(h.x)-h.D.lift+tot*.6+h.sinkY;h.bvy=h.by-h.pby;
+  const c=Math.cos(h.ang),s=Math.sin(h.ang);
+  Body.setPosition(h.body,{x:h.x+h.c0.x*c-h.c0.y*s,y:h.by+h.c0.x*s+h.c0.y*c},true);Body.setAngle(h.body,h.ang,true);
+  if(playing&&!G.sunk&&Math.abs(h.ang)>h.D.stab){h.sink=Math.sign(h.ang);G.sunk=1;sLose();end(false,'She rolled over. Keep the weight over the keel.')}
+ }
+ // timer
+ if(playing&&G.time){G.time-=1/60;if(G.time<5&&Math.ceil(G.time)!==G.lastTick){G.lastTick=Math.ceil(G.time);sTick()}if(G.time<=0){G.time=0;if(G.B.dive){G.dive=1;sHorn();end(false,'She dived before you finished loading.')}else end(false,'The tide turned before you finished.')}hudTime()}
+ // wind
+ const gust=gustAt(t);G.gust=gust;
+ if(gust)for(const b of G.bodies)if(Math.hypot(b.velocity.x,b.velocity.y-hullAt(b.position.x).bvy)>2.5)Body.applyForce(b,b.position,{x:b.mass*.001*.1*gust,y:0});
+ // smoke from funnels
+ if(G.B.smoke&&t*60%5<1){const h=G.hulls[0],f=toWorld(h,-20,-82);G.smoke.push({x:f.x,y:f.y,r:7,l:1})}
+ for(const p of G.smoke){p.x+=.45+gust*.8;p.y-=.32;p.r+=.32;p.l-=.0042}G.smoke=G.smoke.filter(p=>p.l>0);
+ // crane
+ const pv=G.hv;G.hv=(G.tx-G.hx)*.18;G.hx=Math.max(24,Math.min(W-24,G.hx+G.hv));const acc=G.hv-pv;
+ if(G.held){const r=rope()+half(G.held.k);G.thv+=(-.278/r)*Math.sin(G.th)-(acc/r)*Math.cos(G.th)+(.0278*gust/r)*Math.cos(G.th);G.thv*=swing()?.995:.9;G.th+=G.thv}
+ if(!G.held&&G.cool>0&&--G.cool===0)nextCargo();
+ Engine.update(eng,1000/60);
+ for(const b of G.bodies){if(b.velocity.y>9)Body.setVelocity(b,{x:b.velocity.x,y:9});if(b.speed<1.2)Body.setAngularVelocity(b,b.angularVelocity*.85)}
+ // overboard
+ for(const b of G.bodies.slice()){const x=b.position.x;if(b.position.y>wy(x)+18||x<-120||x>W+120){Composite.remove(eng.world,b);G.bodies.splice(G.bodies.indexOf(b),1);if(x>-60&&x<W+60){splash(x,wy(x));sSplash()}
+  if(playing){G.hearts=Math.max(0,G.hearts-(G.B.spill||1));flash=1;G.pops.push({x:Math.max(60,Math.min(W-60,x)),y:wy(x)-30,g:4,l:1.2,txt:G.B.spill?'−2 lifebuoys':'−1 lifebuoy'});if(G.slots.length&&G.spares>0){G.spares--;G.queue.push(b.k);if(!G.held&&G.cool<=0)G.cool=20}hud();if(G.hearts<=0)end(false,G.B.spill?'Two lifebuoys a load on a tanker. The sea won.':'Three loads lost to the sea.')}}}
+ for(const p of G.fx){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l-=.025}G.fx=G.fx.filter(p=>p.l>0);
+ // marks and plan
+ const h0=G.hulls[0];
+ for(const mk of G.marks)mk.on=G.bodies.some(b=>{const l=toLocal(h0,b.position.x,b.position.y);return Math.abs(l.x-mk.x)<24&&l.y<0&&l.y>-60&&b.speed<1.5})?1:0;
+ if(G.slots.length){const used=new Set();for(const sl of G.slots){const o=T[sl.k],h=G.hulls[sl.h];sl.on=0;for(const b of G.bodies){if(b.k!==sl.k||used.has(b))continue;const l=toLocal(h,b.position.x,b.position.y);const tol=Math.max(18,(o.w||0)*.34);if(Math.abs(l.x-sl.x)>tol||Math.abs(l.y-sl.y)>18)continue;if(!o.r){const per=o.w===o.h?Math.PI/2:Math.PI;let ra=((b.angle-h.ang)%per+per)%per;if(ra>per/2)ra-=per;if(Math.abs(ra)>.3)continue}sl.on=1;used.add(b);break}}
+  const oc=G.slots.filter(q=>q.on).length;if(oc!==G.oc){if(oc>G.oc)tone(880,.12,'triangle',.07);G.oc=oc;hud()}}
+ // scoring: steady keel and landing grades
+ if(mode==='play'&&!G.sunk&&!G.dive){G.playS++;G.keelS+=Math.max(0,1-Math.max(...G.hulls.map(h=>Math.abs(h.ang)/h.D.stab))/.3)}
+ for(const b of G.bodies){if(b.graded)continue;const h=hullAt(b.position.x),rel=Math.hypot(b.velocity.x,b.velocity.y-h.bvy);if(rel>2)b.fell=1;
+  if(!b.fell)continue;b.calm=rel<.3&&Math.abs(b.angularVelocity)<.03?(b.calm||0)+1:0;if(b.calm<18||mode!=='play')continue;b.graded=1;
+  let g=null;const l=toLocal(h,b.position.x,b.position.y);
+  if(G.slots.length){let best=1e9;for(const sl of G.slots){if(sl.k!==b.k||G.hulls[sl.h]!==h)continue;const d=Math.hypot(l.x-sl.x,l.y-sl.y);if(d<best)best=d}g=best<=6?0:best<=12?1:best<=20?2:3}
+  else if(G.marks.length&&G.marks.some(m=>Math.abs(l.x-m.x)<24)){const d=Math.min(...G.marks.map(m=>Math.abs(l.x-m.x)));g=d<=6?0:d<=12?1:2}
+  else{let M=0;for(const o of G.bodies){if(o===b||hullAt(o.position.x)!==h)continue;M+=o.mass*toLocal(h,o.position.x,o.position.y).x}const ideal=Math.max(-h.D.half*.7,Math.min(h.D.half*.7,-M/b.mass)),e=Math.abs(l.x-ideal);g=e<10?0:e<22?1:2}
+  const pts=[300,200,100,0][g];G.land+=pts;G.pops.push({x:b.position.x,y:b.bounds.min.y-6,g,l:1});
+  if(g===0)tone(1046,.15,'triangle',.07);else if(g===1)tone(784,.1,'triangle',.05);hud()}
+ for(const p of G.pops){p.y-=.5;p.l-=.012}G.pops=G.pops.filter(p=>p.l>0);
+ // win / fail
+ if(mode!=='play'||G.sunk||G.dive)return;
+ const still=G.bodies.every(b=>Math.hypot(b.velocity.x,b.velocity.y-hullAt(b.position.x).bvy)<.4&&Math.abs(b.angularVelocity)<.03);
+ G.settle=still&&!G.held&&!G.queue.length?G.settle+1:0;
+ if(lv.type==='tower'){
+  const top=Math.min(...G.bodies.map(b=>b.bounds.min.y),9999);G.reach=top<h0.by-lv.tower;
+  if(G.reach&&still&&G.bodies.length){G.tw=(G.tw||0)+1;if(G.tw>45)end(true)}else G.tw=0;
+  if(G.settle>60&&!G.reach)end(false,'Out of cargo before you reached the line.');
+  return;
+ }
+ if(G.settle>55&&G.bodies.length){
+  if(G.marks.length&&!G.marks.every(m=>m.on))end(false,'Missed a mark. Every painted spot needs cargo on it.');
+  else if(G.slots.length&&!G.slots.every(q=>q.on))end(false,"The load doesn't match the plan.");else end(true);
+ }
+}
+const lv0name=g=>g.lv.name;
+function end(win,why){
+ if(mode!=='play')return;mode='over';const g0=G;
+ if(win){const lv=G.lv,el=t-G.t0,par=lv.c*3.5+4,sc={land:G.land,keel:Math.round(1000*G.keelS/Math.max(1,G.playS)),speed:Math.max(0,Math.min(400,Math.round((par-el)*25))),buoys:G.hearts*150,spare:(G.spares||0)*100};
+  sc.total=sc.land+sc.keel+sc.speed+sc.buoys+sc.spare;sc.max=300*Math.max(1,G.dropped)+1000+400+450+100*(G.spares0||0);sc.t2=Math.round(sc.max*.62/50)*50;sc.t3=Math.round(sc.max*.85/50)*50;
+  sc.caps=sc.total>=sc.t3?3:sc.total>=sc.t2?2:1;G.sc=sc}
+ setTimeout(()=>{
+  if(G!==g0||mode!=='over')return;
+  const n=G.n,sc=G.sc,st=win?sc.caps:0,c0=totCaps(),r0=rankOf(c0);P.b=P.b||{};const prev=P.b[n]||0,nb2=win&&sc.total>prev;
+  if(win){P.s[n]=Math.max(caps(n),st);if(nb2)P.b[n]=sc.total;save();cloudSave();boardSave();sWin()}
+  const cr=win?crewBest(n):null,crewLine=cr&&!cr.me?`<div class="crewrec">Crew record: ${esc(cr.name)} · ${cr.v.toLocaleString()}</div>`:cr&&cr.me&&BOARD.length>1?'<div class="crewrec">You hold the crew record</div>':'';
+  G.brag=win?`Keel · Port ${n} ${lv0name(G)}: ${st} cap${st>1?'s':''}, ${sc.total.toLocaleString()} points. Your turn! ${location.origin}`:'';
+  const r1=rankOf(totCaps()),promo=win&&r1>r0,nb=win?UNLOCK.findIndex(u=>u>c0&&u<=totCaps()):-1;if(promo||nb>0)sPromo();
+  const nxt=n<98&&!G.lv.boss&&isOpen(n+1),lv=G.lv,taster=lv.b<7&&lv.p===1&&!boatOpen(lv.b);
+  const tn=taster?`<div class="tnote">That was the ${G.B.name.toLowerCase()}'s taster. The rest unlocks at ${UNLOCK[lv.b]} caps. You have ${totCaps()}, ${UNLOCK[lv.b]-totCaps()} to go.</div>`:'';
+  const earnBtn=taster?'<button class="btn" data-a="earn">Earn caps</button>':'';
+  $('#panel').innerHTML=win
+   ?`<h3>${lv.final?'Admiral of the fleet!':lv.boss?'Voyage complete!':'Cargo safe!'}</h3><div class="caps">${[1,2,3].map(k=>cap(k<=st)).join('')}</div>
+     ${promo?`<div class="promo">Promoted<b>${RANKS[r1][1]}</b></div>`:''}${nb>0?`<div class="promo">New boat unlocked<b>${BOATS[nb].name}</b></div>`:''}
+     <div class="score"><b id="scN">0</b>${nb2&&prev?'<small>New best!</small>':prev?`<small style="color:inherit;opacity:.7">Best ${prev.toLocaleString()}</small>`:''}</div>
+     <div class="brk"><span>Landings</span><span>${sc.land.toLocaleString()}</span><span>Steady keel</span><span>${sc.keel.toLocaleString()}</span><span>Speed</span><span>${sc.speed.toLocaleString()}</span><span>Lifebuoys left</span><span>${sc.buoys.toLocaleString()}</span>${G.spares0?`<span>Spares unused</span><span>${sc.spare.toLocaleString()}</span>`:''}</div>
+     <div class="nextc">${st<3?`${((st<2?sc.t2:sc.t3)-sc.total).toLocaleString()} more for ${st+1} caps`:lv.final?'Every port, every boat. Take a bow.':lv.boss?`You've mastered the ${G.B.name.toLowerCase()}.`:'Full marks, captain.'}</div>${crewLine}${tn}
+     <div class="row">${earnBtn}${nxt?'<button class="btn" data-a="next">Next port</button>':''}<button class="btn alt" data-a="brag">Brag</button><button class="btn alt" data-a="retry">Replay</button><button class="btn alt" data-a="map">Ports</button></div>`
+   :`<h3>${G.sunk?'Capsized!':G.dive?'She dived!':lv.time&&G.time===0?'Tide turned!':G.hearts<=0?'Overboard!':'So close!'}</h3><p>${why}</p>${tn}<div class="row"><button class="btn" data-a="retry">Try again</button>${earnBtn}<button class="btn alt" data-a="map">Ports</button></div>`;
+  show('card');
+  if(win){const el=$('#scN'),T0=performance.now(),tot=sc.total;const run=now=>{const f=Math.min(1,(now-T0)/1100);el.textContent=Math.round(tot*(1-(1-f)**3)).toLocaleString();if(f<1)requestAnimationFrame(run)};requestAnimationFrame(run)}
+ },win?500:1300);
+}
+function hud(){
+ if(!G)return;const lv=G.lv;$('#lvName').textContent=`${lv.n}. ${lv.name}`;
+ const left=G.queue.length+(G.held?1:0);
+ $('#cargo').textContent=G.slots.length?`Plan ${G.slots.filter(q=>q.on).length}/${G.slots.length} · ${G.spares} spare`:lv.type==='tower'?`Stack to the line · ${left} left`:lv.type==='marks'?`${left} to load · ${lv.marks} marks`:left?`${left} to load`:'Hold steady…';
+ $('#chips').textContent=[TNAME[lv.type],...Object.keys(G.wx).map(w=>WNAME[w]),...G.inc.filter(q=>q.st===1).map(q=>WNAME[q.w]+' coming'),lv.p>=12&&!lv.boss?'Rough seas':''].filter(Boolean).join(' · ')||'Calm';
+ $('#hearts').innerHTML=[0,1,2].map(k=>`<svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="11" r="7.5" fill="none" stroke="${k<G.hearts?'#fff':'rgba(255,255,255,.25)'}" stroke-width="5"/>${k<G.hearts?'<path d="M11 3.5v3M11 15.5v3M3.5 11h3M15.5 11h3" stroke="#ff5a36" stroke-width="5"/>':''}</svg>`).join('');
+ $('#timer').hidden=!lv.time;hudTime();$('#score').textContent=G.land.toLocaleString()+' pts';
+}
+function hudTime(){if(!G||!G.lv.time)return;const s=Math.ceil(G.time),el=$('#timer');el.textContent=(G.B.dive?'Dive ':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');el.classList.toggle('hot',s<=5)}
+
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function face(fear,bl,lx){
+ const b=(t+bl)%5<.12;cx.fillStyle='#fff';
+ for(const ex of[-6,6]){cx.beginPath();cx.ellipse(ex,-2,fear?4.6:3.6,b?.6:(fear?5:4),0,0,7);cx.fill()}
+ if(!b){cx.fillStyle='#14232b';for(const ex of[-6,6]){cx.beginPath();cx.arc(ex+lx,-1,fear?1.6:2,0,7);cx.fill()}}
+ cx.strokeStyle='#14232b';cx.lineWidth=1.6;cx.beginPath();if(fear)cx.ellipse(0,7,2.2,2.6,0,0,7);else cx.arc(0,4,3.4,.3,2.84);cx.stroke();
+}
+function cargo(k,x,y,a,fear,sc=1,bl=0,col){
+ const o=T[k];cx.save();cx.translate(x,y);cx.rotate(a);cx.scale(sc,sc);cx.lineJoin='round';
+ if(o.r){
+  cx.beginPath();cx.arc(0,0,o.r,0,7);cx.fillStyle=o.c;cx.fill();cx.lineWidth=2.5;cx.strokeStyle=o.e;cx.stroke();
+  cx.strokeStyle='#4a4f55';cx.lineWidth=3;for(const r of[o.r*.62,o.r-2]){cx.beginPath();cx.arc(0,0,r,0,7);cx.stroke()}
+  cx.fillStyle='rgba(255,255,255,.18)';cx.beginPath();cx.arc(-6,-7,6,0,7);cx.fill();
+ }else if(k==='jet'){
+  cx.fillStyle=o.c;cx.strokeStyle=o.e;cx.lineWidth=2;
+  cx.beginPath();cx.moveTo(-35,-1);cx.lineTo(-30,-9);cx.lineTo(-22,-9);cx.lineTo(-16,-2);cx.lineTo(22,-3);cx.quadraticCurveTo(35,-1,35,2);cx.lineTo(-33,5);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#7f909e';cx.beginPath();cx.moveTo(-8,2);cx.lineTo(10,2);cx.lineTo(-4,9);cx.lineTo(-14,9);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#bfe8f5';cx.beginPath();cx.ellipse(18,-4,7,3,0,0,7);cx.fill();cx.stroke();
+  cx.fillStyle='#ff5a36';cx.fillRect(-30,-8,5,3);
+ }else if(k==='heli'){
+  cx.fillStyle=o.c;cx.strokeStyle=o.e;cx.lineWidth=2;
+  cx.fillRect(-25,-2,24,4);cx.strokeRect(-25,-2,24,4);
+  cx.beginPath();cx.ellipse(8,1,16,10,0,0,7);cx.fill();cx.stroke();
+  cx.fillStyle='#bfe8f5';cx.beginPath();cx.ellipse(15,-1,7,5,0,0,7);cx.fill();cx.stroke();
+  cx.strokeStyle='#14232b';cx.lineWidth=2;cx.beginPath();cx.moveTo(-18,-12);cx.lineTo(25,-12);cx.moveTo(6,-12);cx.lineTo(6,-9);cx.moveTo(-6,13);cx.lineTo(22,13);cx.stroke();
+  const sp=Math.sin(t*30)*4;cx.beginPath();cx.moveTo(-26,-3+sp);cx.lineTo(-26,3-sp);cx.stroke();
+ }else{
+  const w=o.w,h=o.h;rr(-w/2,-h/2,w,h,k==='sack'?10:k==='tank'?9:k==='pot'?8:k==='trunk'?6:3);cx.fillStyle=k==='cont'&&col?col:o.c;cx.fill();cx.lineWidth=2.5;cx.strokeStyle=k==='cont'?'rgba(0,0,0,.45)':o.e;cx.stroke();
+  cx.save();cx.clip();cx.strokeStyle=k==='cont'?'rgba(0,0,0,.3)':o.e;cx.lineWidth=1.5;cx.globalAlpha=.55;
+  if(k==='crate'){for(const yy of[-h/6,h/6]){cx.beginPath();cx.moveTo(-w/2,yy);cx.lineTo(w/2,yy);cx.stroke()}cx.lineWidth=4;cx.globalAlpha=.35;cx.beginPath();cx.moveTo(-w/2,-h/2);cx.lineTo(w/2,h/2);cx.stroke()}
+  if(k==='long'){for(let xx=-w/2+18;xx<w/2;xx+=18){cx.beginPath();cx.moveTo(xx,-h/2);cx.lineTo(xx,h/2);cx.stroke()}}
+  if(k==='small'){cx.globalAlpha=.9;cx.fillStyle='#fff';cx.fillRect(-w/2,-h/2+3,w,4)}
+  if(k==='iron'){cx.globalAlpha=.8;cx.fillStyle='#9aa6b1';for(const[a1,b1]of[[-1,-1],[1,-1],[-1,1],[1,1]]){cx.beginPath();cx.arc(a1*(w/2-5),b1*(h/2-5),2.2,0,7);cx.fill()}}
+  if(k==='sack'){cx.beginPath();cx.moveTo(-w/2,-h/2+9);cx.quadraticCurveTo(0,-h/2+14,w/2,-h/2+9);cx.stroke()}
+  if(k==='pot'){for(let xx=-w/2+6;xx<w/2;xx+=6){cx.beginPath();cx.moveTo(xx,-h/2);cx.lineTo(xx,h/2);cx.stroke()}cx.globalAlpha=.9;cx.beginPath();cx.arc(w/2-4,2,6,0,7);cx.stroke()}
+  if(k==='tank'){cx.globalAlpha=.9;cx.fillStyle='#ff5a36';cx.fillRect(w/2-16,-h/2,6,h);cx.fillRect(-w/2+10,-h/2,6,h)}
+  if(k==='trunk'){cx.globalAlpha=.9;cx.fillStyle='#3b2414';cx.fillRect(-w/2+8,-h/2,5,h);cx.fillRect(w/2-13,-h/2,5,h);cx.fillStyle='#ffc43d';cx.fillRect(-4,-h/2+2,8,6)}
+  if(k==='cont'){cx.globalAlpha=1;for(let xx=-w/2+5;xx<w/2;xx+=5){cx.beginPath();cx.moveTo(xx,-h/2+3);cx.lineTo(xx,h/2-3);cx.stroke()}}
+  cx.restore();cx.fillStyle='rgba(255,255,255,.22)';cx.fillRect(-w/2+3,-h/2+3,w-6,3);
+ }
+ const s2=k==='long'||k==='tank'||k==='jet'?.74:k==='heli'?.8:1;cx.save();if(k==='heli')cx.translate(8,1);if(k==='jet')cx.translate(-2,-1);cx.scale(s2,s2);face(fear,bl,Math.max(-1.5,Math.min(1.5,-a*3)));cx.restore();
+ cx.restore();
+}
+function hullPath(l,r,top,bot,bow){cx.beginPath();cx.moveTo(l,top);cx.lineTo(r+bow,top-10);cx.quadraticCurveTo(r,top+30,r-20,bot);cx.lineTo(l+26,bot);cx.quadraticCurveTo(l+4,bot-18,l,top);cx.closePath()}
+function paint(c1,c2,stroke,band){const g=cx.createLinearGradient(0,-16,0,46);g.addColorStop(0,c1);g.addColorStop(1,c2);cx.fillStyle=g;cx.fill();cx.save();cx.clip();if(band){cx.fillStyle=band;cx.fillRect(-300,30,600,30)}cx.restore();cx.lineWidth=3;cx.strokeStyle=stroke;cx.stroke()}
+function deck(w,c='#c98b4a',e='#7a4a20',step=22){rr(-w/2,0,w,14,3);cx.fillStyle=c;cx.fill();cx.strokeStyle=e;cx.lineWidth=2;cx.stroke();cx.strokeStyle='rgba(0,0,0,.18)';cx.lineWidth=1;for(let px=-w/2+step;px<w/2;px+=step){cx.beginPath();cx.moveTo(px,0);cx.lineTo(px,14);cx.stroke()}}
+function shadow(w){cx.fillStyle='rgba(0,0,0,.15)';cx.beginPath();cx.ellipse(0,46,w,8,0,0,7);cx.fill()}
+const ART={
+ fish(){shadow(128);hullPath(-133,122,-6,44,20);paint('#2f86d6','#1a4f8f','#0f2f57','#d8432a');
+  cx.fillStyle='#fff';cx.beginPath();cx.moveTo(-133,10);cx.lineTo(140,2);cx.lineTo(140,9);cx.lineTo(-133,17);cx.fill();
+  cx.fillStyle='#fff';cx.font='15px "Lilita One",sans-serif';cx.textAlign='center';cx.fillText('KEEL',-60,32);
+  deck(250);rr(117,-18,8,18,2);cx.fillStyle='#fff';cx.fill();cx.strokeStyle='#0f2f57';cx.lineWidth=2;cx.stroke();
+  rr(-123,-48,50,48,4);cx.fillStyle='#f7f4ec';cx.fill();cx.stroke();rr(-128,-56,60,9,3);cx.fillStyle='#2f86d6';cx.fill();cx.stroke();
+  rr(-115,-40,34,16,3);cx.fillStyle='#bfe8f5';cx.fill();cx.stroke();cx.beginPath();cx.moveTo(-98,-40);cx.lineTo(-98,-24);cx.stroke();
+  cx.lineWidth=3;cx.beginPath();cx.moveTo(-98,-56);cx.lineTo(-98,-94);cx.stroke();
+  cx.fillStyle='#ff5a36';cx.beginPath();cx.moveTo(-97,-94);cx.quadraticCurveTo(-84,-92+Math.sin(t*6)*3,-74,-88);cx.lineTo(-97,-82);cx.fill();
+  cx.fillStyle='#ffd166';cx.beginPath();cx.arc(-98,-96,3.5,0,7);cx.fill()},
+ tug(){shadow(105);hullPath(-104,92,-8,44,22);paint('#26303a','#121820','#0a0f14','#d8432a');
+  cx.fillStyle='#ffc43d';cx.fillRect(-100,4,200,4);
+  for(let x=-88;x<=80;x+=24){cx.fillStyle='#1b1b1b';cx.beginPath();cx.arc(x,14,7,0,7);cx.fill();cx.strokeStyle='#444';cx.lineWidth=2;cx.stroke()}
+  deck(200,'#8f6a4a','#4a3220');
+  rr(-18,-60,56,60,5);cx.fillStyle='#f7f4ec';cx.fill();cx.strokeStyle='#0a0f14';cx.lineWidth=2;cx.stroke();
+  for(const x of[-10,8,26]){rr(x,-50,12,12,2);cx.fillStyle='#bfe8f5';cx.fill();cx.stroke()}
+  rr(-8,-82,36,22,4);cx.fillStyle='#f7f4ec';cx.fill();cx.stroke();rr(-2,-78,24,9,2);cx.fillStyle='#bfe8f5';cx.fill();cx.stroke();
+  rr(30,-90,14,30,3);cx.fillStyle='#d8432a';cx.fill();cx.stroke();cx.fillStyle='#14232b';cx.fillRect(30,-90,14,6);
+  cx.fillStyle='#ffd166';cx.beginPath();cx.arc(10,-96,3.5,0,7);cx.fill();
+  cx.fillStyle='#ffc43d';rr(-96,-10,10,10,2);cx.fill()},
+ barge(){shadow(100);cx.beginPath();cx.moveTo(-98,-2);cx.lineTo(98,-2);cx.lineTo(90,30);cx.lineTo(-90,30);cx.closePath();paint('#9a5a34','#5e3219','#3b1d0c');
+  cx.fillStyle='rgba(255,255,255,.18)';for(let x=-80;x<90;x+=40)cx.fillRect(x,8,24,3);
+  deck(190,'#6d6a64','#3a3833',24);for(const x of[-91,91]){rr(x-4,-16,8,16,2);cx.fillStyle='#ffc43d';cx.fill();cx.strokeStyle='#3b1d0c';cx.lineWidth=2;cx.stroke()}},
+ paddle(){shadow(125);hullPath(-128,116,-6,40,16);paint('#f7f4ec','#cfd7da','#24323b');
+  cx.fillStyle='#d8432a';cx.fillRect(-128,10,262,6);
+  cx.save();cx.translate(30,22);cx.beginPath();cx.arc(0,0,34,Math.PI,0);cx.closePath();cx.fillStyle='#d8432a';cx.fill();cx.strokeStyle='#24323b';cx.lineWidth=2.5;cx.stroke();
+  cx.strokeStyle='#ffc43d';cx.lineWidth=2;for(let i=0;i<8;i++){const a=Math.PI+(i/8)*Math.PI+t*2%(Math.PI/8);cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(a)*30,Math.sin(a)*30);cx.stroke()}cx.restore();
+  deck(240,'#d2a066','#7a4a20');
+  for(const x of[-116,116]){rr(x-4,-10,8,10,2);cx.fillStyle='#f7f4ec';cx.fill();cx.strokeStyle='#24323b';cx.lineWidth=2;cx.stroke()}
+  rr(-32,-80,24,80,3);cx.fillStyle='#1f2a33';cx.fill();cx.stroke();cx.fillStyle='#d8432a';cx.fillRect(-32,-74,24,10);cx.fillStyle='#ffc43d';cx.fillRect(-32,-64,24,3)},
+ sub(){cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(0,52,130,7,0,0,7);cx.fill();
+  cx.beginPath();cx.ellipse(0,26,140,28,0,0,7);const g=cx.createLinearGradient(0,-2,0,54);g.addColorStop(0,'#5d7c8c');g.addColorStop(1,'#26394a');cx.fillStyle=g;cx.fill();cx.lineWidth=3;cx.strokeStyle='#14222d';cx.stroke();
+  cx.fillStyle='#ffc43d';cx.beginPath();cx.moveTo(-136,22);cx.lineTo(-158,6);cx.lineTo(-158,40);cx.closePath();cx.fill();cx.stroke();
+  cx.strokeStyle='rgba(20,34,45,.6)';cx.lineWidth=2;for(let i=-90;i<=90;i+=18){cx.beginPath();cx.moveTo(i,36);cx.lineTo(i+8,36);cx.stroke()}
+  rr(-75,0,150,14,3);cx.fillStyle='#34495a';cx.fill();cx.strokeStyle='#14222d';cx.lineWidth=2;cx.stroke();
+  cx.beginPath();cx.moveTo(24,0);cx.lineTo(24,-44);cx.quadraticCurveTo(24,-52,34,-52);cx.lineTo(56,-52);cx.lineTo(56,0);cx.closePath();cx.fillStyle='#4a6676';cx.fill();cx.strokeStyle='#14222d';cx.lineWidth=2.5;cx.stroke();
+  cx.fillStyle='#ffc43d';cx.font='15px "Lilita One",sans-serif';cx.textAlign='center';cx.fillText('07',40,-22);
+  cx.strokeStyle='#14222d';cx.lineWidth=3;cx.beginPath();cx.moveTo(46,-52);cx.lineTo(46,-70);cx.lineTo(54,-70);cx.stroke();
+  cx.fillStyle='#ff5a36';cx.beginPath();cx.arc(40,-56,3.5,0,7);cx.fill()},
+ box(){shadow(155);hullPath(-152,150,-8,44,10);paint('#2a4c7a','#152a48','#0b1830','#c2392c');
+  cx.fillStyle='#fff';cx.font='16px "Lilita One",sans-serif';cx.textAlign='center';cx.fillText('KEEL LINE',-40,28);
+  deck(300,'#7c8690','#3d444b',30);rr(-150,-20,8,20,2);cx.fillStyle='#ffc43d';cx.fill();cx.strokeStyle='#0b1830';cx.lineWidth=2;cx.stroke();
+  rr(112,-80,36,80,3);cx.fillStyle='#f7f4ec';cx.fill();cx.stroke();for(let y=-72;y<-10;y+=14){cx.fillStyle='#bfe8f5';cx.fillRect(116,y,28,6)}
+  rr(106,-88,48,9,2);cx.fillStyle='#2a4c7a';cx.fill();cx.stroke();cx.strokeStyle='#0b1830';cx.lineWidth=2;cx.beginPath();cx.moveTo(130,-88);cx.lineTo(130,-104);cx.stroke()},
+ tanker(){shadow(175);hullPath(-178,168,-6,40,10);paint('#2a2a2e','#141416','#000','#a3281f');
+  deck(340,'#8a2f24','#4a140e',34);for(const x of[-90,-20,50,120]){rr(x-5,-8,10,8,2);cx.fillStyle='#ffc43d';cx.fill();cx.strokeStyle='#5a3d00';cx.lineWidth=1.5;cx.stroke()}
+  cx.strokeStyle='#ffc43d';cx.lineWidth=3;cx.beginPath();cx.moveTo(-128,-5);cx.lineTo(170,-5);cx.stroke();
+  rr(-170,-68,40,68,3);cx.fillStyle='#f7f4ec';cx.fill();cx.strokeStyle='#000';cx.lineWidth=2;cx.stroke();for(let y=-60;y<-10;y+=13){cx.fillStyle='#bfe8f5';cx.fillRect(-166,y,32,6)}
+  rr(-166,-84,22,16,2);cx.fillStyle='#d8432a';cx.fill();cx.stroke()},
+ carrier(){shadow(185);hullPath(-188,176,-6,44,14);paint('#6f7c86','#3e4850','#20272c');
+  cx.fillStyle='#fff';cx.font='18px "Lilita One",sans-serif';cx.textAlign='center';cx.fillText('99',150,26);
+  rr(-180,0,360,14,2);cx.fillStyle='#4d555c';cx.fill();cx.strokeStyle='#20272c';cx.lineWidth=2;cx.stroke();
+  cx.strokeStyle='#fff';cx.setLineDash([10,8]);cx.beginPath();cx.moveTo(-176,4);cx.lineTo(176,4);cx.stroke();cx.setLineDash([]);cx.strokeStyle='#ffc43d';cx.beginPath();cx.moveTo(-176,10);cx.lineTo(176,10);cx.stroke();
+  rr(50,-90,40,90,3);cx.fillStyle='#8a97a1';cx.fill();cx.strokeStyle='#20272c';cx.stroke();for(let y=-82;y<-10;y+=16){cx.fillStyle='#bfe8f5';cx.fillRect(54,y,32,6)}
+  cx.lineWidth=2.5;cx.beginPath();cx.moveTo(70,-90);cx.lineTo(70,-112);cx.moveTo(60,-104);cx.lineTo(80,-104);cx.stroke();
+  cx.fillStyle='#ff5a36';cx.beginPath();cx.arc(70,-114,3,0,7);cx.fill()}
+};
+function mixC(a,b,f){if(f<=0||a===b)return a;if(f>=1)return b;const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('')}
+function sea(col,ph,off,alpha){cx.globalAlpha=alpha;cx.fillStyle=col;cx.beginPath();cx.moveTo(-10,H+10);for(let x=-10;x<=W+10;x+=8)cx.lineTo(x,wy(x,ph)+off);cx.lineTo(W+10,H+10);cx.fill();cx.globalAlpha=1}
+function draw(){
+ const l=cur(),k0=SK[G?l.sky0:l.sky],k1=SK[l.sky],f=G?G.skyMix:1,wl=waterY(),hz=wl-26,I=w=>G?G.wx[w]||0:0;
+ const k={n:f>.5?k1.n:k0.n,sun:k1.sun||(f<1?k0.sun:null),sunA:k1.sun?1:1-f};for(const c of['t','b','far','sea','deep','hill'])k[c]=mixC(k0[c],k1[c],f);
+ cx.setTransform(S*dpr,0,0,S*dpr,0,0);
+ const g=cx.createLinearGradient(0,0,0,wl);g.addColorStop(0,k.t);g.addColorStop(1,k.b);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ if(k.sun){const sx=W*.75,sy=wl*.36,sg=cx.createRadialGradient(sx,sy,10,sx,sy,120);sg.addColorStop(0,k.sun);sg.addColorStop(.3,k.sun+'88');sg.addColorStop(1,k.sun+'00');cx.globalAlpha=k.sunA;cx.fillStyle=sg;cx.fillRect(0,0,W,wl);cx.fillStyle=k.sun;cx.beginPath();cx.arc(sx,sy,30,0,7);cx.fill();cx.globalAlpha=1}
+ if(k.n==='night'){cx.fillStyle='#fff';for(let i=0;i<40;i++){cx.globalAlpha=.3+.5*Math.abs(Math.sin(t+i));cx.fillRect((i*89)%W,(i*53)%(wl*.7),1.6,1.6)}cx.globalAlpha=1;cx.fillStyle='#f4f1dc';cx.beginPath();cx.arc(W*.78,wl*.3,22,0,7);cx.fill();cx.fillStyle=k.t;cx.beginPath();cx.arc(W*.78+10,wl*.3-6,20,0,7);cx.fill()}
+ cx.fillStyle=k.n==='storm'?'rgba(60,72,84,.85)':k.n==='night'?'rgba(40,60,90,.6)':'rgba(255,255,255,.8)';
+ for(let i=0;i<4;i++){const x=((i*137+t*(6+i*3))%(W+220))-110,y=wl*(.12+i*.11);for(const[dx,dy,r]of[[0,0,22],[22,-8,18],[40,2,16],[-20,4,15]]){cx.beginPath();cx.arc(x+dx,y+dy,r*(1+(i%2)*.3),0,7);cx.fill()}}
+ if(k.n!=='night'){cx.strokeStyle='rgba(20,35,43,.65)';cx.lineWidth=2;cx.lineCap='round';for(let i=0;i<2;i++){const x=((t*(18+i*7)+i*190)%(W+80))-40,y=wl*(.3+i*.12)+Math.sin(t*2+i)*6,f=Math.sin(t*8+i)*4;cx.beginPath();cx.moveTo(x-9,y-f);cx.quadraticCurveTo(x-4,y-6,x,y);cx.quadraticCurveTo(x+4,y-6,x+9,y-f);cx.stroke()}}
+ cx.fillStyle=k.hill;cx.beginPath();cx.moveTo(-10,hz+6);cx.quadraticCurveTo(40,hz-34,110,hz-4);cx.quadraticCurveTo(140,hz-14,170,hz+6);cx.fill();
+ if(k.n==='ice'){cx.fillStyle='#fff';cx.beginPath();cx.moveTo(W-160,hz+6);cx.lineTo(W-120,hz-30);cx.lineTo(W-90,hz-12);cx.lineTo(W-60,hz-40);cx.lineTo(W-20,hz+6);cx.fill()}
+ cx.fillStyle='#fff';cx.fillRect(58,hz-52,10,30);cx.fillStyle='#ff5a36';cx.fillRect(58,hz-44,10,6);cx.fillRect(58,hz-32,10,6);cx.fillStyle='#073b4c';cx.fillRect(56,hz-58,14,7);
+ const beamA=Math.sin(t*.7)*.5+.25;
+ if(['dusk','storm','night','fog'].includes(k.n)){cx.fillStyle='rgba(255,230,150,.2)';cx.beginPath();cx.moveTo(63,hz-55);cx.lineTo(63+520*Math.cos(beamA-.09),hz-55+520*Math.sin(beamA-.09));cx.lineTo(63+520*Math.cos(beamA+.09),hz-55+520*Math.sin(beamA+.09));cx.fill();cx.fillStyle='#ffe696';cx.beginPath();cx.arc(63,hz-55,3.5,0,7);cx.fill()}
+ cx.fillStyle=k.far;cx.fillRect(0,hz,W,wl);
+ sea(k.far,2.1,-14,1);sea(k.sea,1,-5,1);
+ if(G){
+  if(G.hulls.length>1){const a=toWorld(G.hulls[0],-100,-6),b=toWorld(G.hulls[1],95,-8);cx.strokeStyle='#e9dcc0';cx.lineWidth=3;cx.beginPath();cx.moveTo(a.x,a.y);cx.quadraticCurveTo((a.x+b.x)/2,Math.max(a.y,b.y)+28,b.x,b.y);cx.stroke()}
+  for(const h of G.hulls){cx.save();cx.translate(h.x,h.by);cx.rotate(h.ang);ART[h.id]();
+   if(G.slick===2){cx.fillStyle='rgba(230,246,255,.75)';cx.fillRect(-h.D.half+6,-2,2*h.D.half-12,5)}
+   if(h===G.hulls[0])for(const mk of G.marks){cx.fillStyle=mk.on?'rgba(63,208,201,.9)':'rgba(255,255,255,.85)';cx.fillRect(mk.x-22,-3,44,4);cx.strokeStyle=mk.on?'#3fd0c9':'#fff';cx.lineWidth=2;cx.setLineDash([4,4]);cx.strokeRect(mk.x-22,-46,44,43);cx.setLineDash([])}
+   cx.restore()}
+  if(G.lv.tower){const h0=G.hulls[0],ly=h0.by-G.lv.tower;cx.strokeStyle=G.reach?'#3fd0c9':'#fff';cx.lineWidth=3;cx.setLineDash([10,8]);cx.beginPath();cx.moveTo(h0.x-160,ly);cx.lineTo(h0.x+160,ly);cx.stroke();cx.setLineDash([]);cx.fillStyle='#ffc43d';cx.beginPath();cx.moveTo(h0.x+160,ly);cx.lineTo(h0.x+160,ly-26);cx.lineTo(h0.x+184,ly-19);cx.lineTo(h0.x+160,ly-12);cx.fill()}
+  const worst=G.hulls.reduce((a,h)=>Math.max(a,Math.abs(h.ang)/h.D.stab),0),fear=worst>.6||G.sunk||G.dive;
+  for(const b of G.bodies)cargo(b.k,b.position.x,b.position.y,b.angle,fear||b.speed>3.5,1,b.blink,b.col);
+  cx.textAlign='center';for(const p of G.pops){const tx=p.txt||['Perfect!','Great','Good','Off plan'][p.g],col=['#ffd166','#3fd0c9','#ffffff','#ff8a7a','#ff8a7a'][p.g],sz=p.g===0?26:20;cx.globalAlpha=Math.min(1,p.l*2);cx.font=`${sz}px "Lilita One",sans-serif`;cx.lineWidth=5;cx.strokeStyle='rgba(7,59,76,.85)';cx.strokeText(tx,p.x,p.y);cx.fillStyle=col;cx.fillText(tx,p.x,p.y);cx.globalAlpha=1}
+  if(G.slots.length){const nextK=G.held&&G.held.k;let pulsed=0;
+   for(const sl of G.slots){const h=G.hulls[sl.h],o=T[sl.k],hot=!sl.on&&sl.k===nextK&&!pulsed;if(hot)pulsed=1;cx.save();cx.translate(h.x,h.by);cx.rotate(h.ang);cx.translate(sl.x,sl.y);
+    if(o.r){cx.beginPath();cx.arc(0,0,o.r,0,7)}else rr(-o.w/2,-o.h/2,o.w,o.h,sl.k==='sack'?10:sl.k==='tank'?9:4);
+    cx.fillStyle=sl.on?'rgba(63,208,201,0)':hot?`rgba(255,209,102,${.18+.14*Math.sin(t*6)})`:'rgba(255,255,255,.1)';cx.fill();cx.setLineDash(sl.on?[]:[5,4]);cx.lineWidth=sl.on||hot?3:2;cx.strokeStyle=sl.on?'#3fd0c9':hot?'#ffd166':'rgba(255,255,255,.9)';cx.stroke();cx.setLineDash([]);cx.restore()}}
+ }else{
+  const id=BOATS[curBoat]?BOATS[curBoat].id:'fish',D=HULL[id],y=wy(200)-D.lift,a=Math.atan((wy(250)-wy(150))/100)*.55;
+  cx.save();cx.translate(200,y+(mode==='title'?14:0));cx.rotate(a);const sc=Math.min(mode==='title'?.78:1,330/D.span);cx.scale(sc,sc);ART[id]();
+  if(id==='fish'){cargo('crate',-30,-20,0,0,1,1);cargo('small',14,-15,0,0,1,3);cargo('pot',58,-14,0,0,1,4)}
+  cx.restore();
+ }
+ sea(k.deep,0,8,.9);
+ cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=2.5;cx.beginPath();for(let x=-10;x<=W+10;x+=8)x<0?cx.moveTo(x,wy(x)+8):cx.lineTo(x,wy(x)+8);cx.stroke();
+ if(!G)return;
+ cx.fillStyle='#fff';for(const p of G.fx){cx.globalAlpha=Math.max(0,p.l);cx.beginPath();cx.arc(p.x,p.y,3*p.l+1,0,7);cx.fill()}cx.globalAlpha=1;
+ for(const p of G.smoke){cx.fillStyle=`rgba(70,78,86,${.5*p.l})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}
+ const by=beamY();
+ if(G.gust>.3){cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.6;for(let i=0;i<9;i++){const y=(i*67)%(wl-by)+by,x=((t*240*G.gust+i*97)%(W+120))-60;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+26+i%3*10,y);cx.stroke()}}
+ {const rn=Math.max(I('rain'),k.n==='storm'?f:0);if(rn>0){cx.strokeStyle='rgba(220,235,245,.45)';cx.lineWidth=1.2;for(let i=0;i<60*rn;i++){const x=(i*53+t*120)%(W+40)-20,y=(i*97+t*520)%H;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-5,y+12);cx.stroke()}if(!I('lightning')&&k.n==='storm'&&Math.random()<.003)flash=.8}}
+ if(I('ice')){cx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<50*I('ice');i++){const x=(i*61+Math.sin(t+i)*20+t*20)%(W+20)-10,y=(i*83+t*60)%H;cx.beginPath();cx.arc(x,y,1.8,0,7);cx.fill()}}
+ if(I('fog')){cx.globalAlpha=I('fog');const f0=by+40,f1=G.hulls[0].by-40,fg=cx.createLinearGradient(0,f0,0,f1);fg.addColorStop(0,'rgba(232,238,240,0)');fg.addColorStop(.25,'rgba(232,238,240,.96)');fg.addColorStop(.8,'rgba(232,238,240,.96)');fg.addColorStop(1,'rgba(232,238,240,0)');cx.fillStyle=fg;cx.fillRect(0,f0,W,f1-f0);cx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<6;i++){const x=((i*90+t*14)%(W+160))-80-(1-I('fog'))*W;cx.beginPath();cx.ellipse(x,f0+(f1-f0)*(.3+.1*(i%3)),70,22,0,0,7);cx.fill()}cx.globalAlpha=1}
+ if(G.ltWarn&&Math.sin(t*40)>.3){cx.fillStyle='rgba(255,255,255,.12)';cx.fillRect(0,0,W,H)}
+ if(G.bolt){const b=G.bolt,r=rng(Math.floor(b.seed*1000));cx.strokeStyle=`rgba(255,250,200,${b.l})`;cx.lineWidth=4;cx.shadowColor='#fff8c0';cx.shadowBlur=14;cx.beginPath();let x=b.x+(r()-.5)*60,y=0;cx.moveTo(x,y);const n=10;for(let i=1;i<=n;i++){y=b.y*i/n;x=i===n?b.x:x+(r()-.5)*40;cx.lineTo(x,y)}cx.stroke();cx.shadowBlur=0}
+ if(I('night')){
+  nx.setTransform(S*dpr,0,0,S*dpr,0,0);nx.globalCompositeOperation='source-over';nx.clearRect(0,0,W,H);nx.fillStyle=`rgba(3,8,22,${.88*I('night')})`;nx.fillRect(0,0,W,H);nx.globalCompositeOperation='destination-out';
+  const hole=(x,y,r)=>{const rg=nx.createRadialGradient(x,y,r*.2,x,y,r);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');nx.fillStyle=rg;nx.beginPath();nx.arc(x,y,r,0,7);nx.fill()};
+  for(const h of G.hulls){const p=toWorld(h,h.D.light[0],h.D.light[1]);hole(p.x,p.y,100)}
+  hole(G.hx,by+40,85);for(const b of G.bodies)if(b.speed>1)hole(b.position.x,b.position.y,45);
+  const ox=63,oy=hz-55,bg=nx.createLinearGradient(ox,oy,ox+420*Math.cos(beamA),oy+420*Math.sin(beamA));bg.addColorStop(0,'rgba(0,0,0,1)');bg.addColorStop(1,'rgba(0,0,0,.5)');nx.fillStyle=bg;nx.beginPath();nx.moveTo(ox,oy);nx.lineTo(ox+560*Math.cos(beamA-.12),oy+560*Math.sin(beamA-.12));nx.lineTo(ox+560*Math.cos(beamA+.12),oy+560*Math.sin(beamA+.12));nx.fill();
+  cx.setTransform(1,0,0,1,0,0);cx.drawImage(nc,0,0);cx.setTransform(S*dpr,0,0,S*dpr,0,0);
+ }
+ if(G.rg&&t-G.rg.warn<2.4){const a=.6+.4*Math.sin(t*14);cx.fillStyle=`rgba(255,90,54,${a})`;rr(W/2-130,by+90,260,46,14);cx.fill();cx.fillStyle='#fff';cx.font='24px "Lilita One",sans-serif';cx.textAlign='center';cx.fillText('Rogue wave! →',W/2,by+121)}
+ // crane
+ cx.fillStyle='#ffc43d';cx.fillRect(0,by-14,W,10);cx.strokeStyle='#c98900';cx.lineWidth=2;cx.beginPath();for(let x=0;x<W;x+=20){cx.moveTo(x,by-14);cx.lineTo(x+10,by-4);cx.lineTo(x+20,by-14)}cx.stroke();
+ rr(G.hx-14,by-8,28,14,4);cx.fillStyle='#073b4c';cx.fill();
+ if(G.held){
+  const kk=G.held.k,r=rope()+half(kk),ex=G.hx+Math.sin(G.th)*rope(),ey=by+Math.cos(G.th)*rope(),px=G.hx+Math.sin(G.th)*r,py=by+Math.cos(G.th)*r;
+  {const fog=I('fog')>.5,hh=half(kk),hw=T[kk].r||T[kk].w/2,pts=[];let x=px,y=py,vx=0,vy=0,land=null;
+   const floor=xx=>{const h=hullAt(xx);let f=Math.abs(xx-h.x)<h.D.half?h.by+(xx-h.x)*Math.tan(h.ang):H+50;for(const b of G.bodies)if(xx+hw>b.bounds.min.x&&xx-hw<b.bounds.max.x)f=Math.min(f,b.bounds.min.y);return f};
+   for(let i=0;i<400;i++){vy=Math.min(9,(vy+.278)*.988);vx*=.988;if(Math.hypot(vx,vy)>2)vx+=.0278*gustAt(t+(i+1)/60);x+=vx;y+=vy;if(i%4===0)pts.push([x,y+hh]);if(y+hh>=Math.min(floor(x),wy(x))){land=[x,Math.min(floor(x),wy(x))];break}}
+   let tgt=null;const sl=G.slots.find(q=>!q.on&&q.k===kk),mk=G.marks.find(q=>!q.on);
+   if(sl)tgt=toWorld(G.hulls[sl.h],sl.x,sl.y).x;else if(mk)tgt=toWorld(G.hulls[0],mk.x,0).x;
+   const lock=land&&tgt!==null&&Math.abs(land[0]-tgt)<12;
+   pts.forEach(([qx,qy],i)=>{const f=i/Math.max(1,pts.length-1),al=fog?Math.max(0,1-f*1.15):1-f*.6;if(al<=.02)return;const rad=(lock?4:3.4)*(1-f*.35);cx.fillStyle=`rgba(7,59,76,${al*.75})`;cx.beginPath();cx.arc(qx,qy,rad+1.6,0,7);cx.fill();cx.fillStyle=lock?`rgba(63,208,201,${al})`:`rgba(255,255,255,${al})`;cx.beginPath();cx.arc(qx,qy,rad,0,7);cx.fill()});
+   if(land&&!fog){cx.strokeStyle=lock?'rgba(63,208,201,.9)':'rgba(255,255,255,.35)';cx.lineWidth=2;cx.beginPath();cx.moveTo(land[0]-hw,land[1]);cx.lineTo(land[0]+hw,land[1]);cx.stroke()}
+   G.lock=lock;G.landX=land&&land[0]}
+  cx.strokeStyle='#14232b';cx.lineWidth=2;cx.beginPath();cx.moveTo(G.hx,by+4);cx.lineTo(ex,ey);cx.stroke();
+  cargo(kk,px,py,-G.th,0,1,0,G.held.col);
+  if(G.lock&&!G.wasLock)tone(1320,.05,'sine',.04);G.wasLock=G.lock;
+ }
+ {const bx=35,bY=gaugeY()+2;cx.fillStyle='rgba(7,59,76,.45)';rr(12,bY-24,46,44,12);cx.fill();
+  cx.beginPath();cx.arc(bx,bY,17,0,7);cx.fillStyle='#f5ecd7';cx.fill();cx.lineWidth=3;cx.strokeStyle='#c98900';cx.stroke();
+  cx.lineWidth=3.5;cx.strokeStyle='#5b7d93';cx.beginPath();cx.arc(bx,bY,11.5,Math.PI*1.08,Math.PI*1.5);cx.stroke();cx.strokeStyle='#ffb02e';cx.beginPath();cx.arc(bx,bY,11.5,Math.PI*1.5,Math.PI*1.92);cx.stroke();
+  const warn=G.inc.some(q=>q.st===1),a=Math.PI*(1.08+.84*Math.max(0,Math.min(1,G.baro)))+(warn?Math.sin(t*28)*.07:0);
+  cx.strokeStyle=warn?'#d8432a':'#14232b';cx.lineWidth=2.5;cx.lineCap='round';cx.beginPath();cx.moveTo(bx,bY);cx.lineTo(bx+Math.cos(a)*14,bY+Math.sin(a)*14);cx.stroke();
+  cx.fillStyle='#14232b';cx.beginPath();cx.arc(bx,bY,2.5,0,7);cx.fill()}
+ if(G.queue.length){cx.fillStyle='rgba(7,59,76,.45)';rr(W-58,gaugeY()-22,46,44,12);cx.fill();const nk=G.queue[0];cargo(nk,W-35,gaugeY(),0,0,Math.min(.55,30/(T[nk].w||40)),9,CONT[1])}
+ const gx=W/2,gy=gaugeY()+14,R2=30;cx.lineWidth=8;cx.lineCap='butt';
+ for(const[a0,a1,c]of[[-150,-120,'#ff5a36'],[-120,-105,'#ffc43d'],[-105,-75,'#3fd0c9'],[-75,-60,'#ffc43d'],[-60,-30,'#ff5a36']]){cx.strokeStyle=c;cx.beginPath();cx.arc(gx,gy,R2,a0*Math.PI/180,a1*Math.PI/180);cx.stroke()}
+ const wh=G.hulls.reduce((a,h)=>Math.abs(h.ang)/h.D.stab>Math.abs(a.ang)/a.D.stab?h:a,G.hulls[0]);
+ const na=(-90+Math.max(-1,Math.min(1,wh.ang/wh.D.stab))*60)*Math.PI/180;cx.strokeStyle='#fff';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(gx,gy);cx.lineTo(gx+Math.cos(na)*(R2+4),gy+Math.sin(na)*(R2+4));cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(gx,gy,4,0,7);cx.fill();
+ if(flash>.02){cx.fillStyle=`rgba(255,255,255,${flash*.3})`;cx.fillRect(0,0,W,H)}
+}
+
+/* ---------- screens ---------- */
+function show(id){for(const s of['title','fleet','ports','card','help','crew'])$('#'+s).hidden=s!==id;if(id!=='')$('#tip').hidden=true}
+function thumb(cnv,ids){const c=cnv.getContext('2d');cnv.width=248;cnv.height=136;const keep=cx;cx=c;
+ if(ids.length===1){const D=HULL[ids[0]],sc=228/D.span;c.setTransform(sc,0,0,sc,124,94);ART[ids[0]]()}
+ else ids.forEach((id,i)=>{const D=HULL[id],sc=112/D.span;c.setTransform(sc,0,0,sc,62+i*124,96);ART[id]()});cx=keep}
+function rankHTML(){const c=totCaps(),r=rankOf(c),nx2=RANKS[r+1],lo=RANKS[r][0],pc=nx2?Math.round((c-lo)/(nx2[0]-lo)*100):100;
+ return`${cap(true)}<b>${RANKS[r][1]}</b><small>${nx2?`${nx2[0]-c} caps to ${nx2[1]}`:'Top of the fleet'}</small><div class="bar"><i style="width:${pc}%"></i></div>`}
+function fleet(){
+ G=null;W=400;resize();mode='fleet';$('#hud').hidden=true;$('#tot').innerHTML=`${cap(true)}${totCaps()}/297`;$('#rank').innerHTML=rankHTML();
+ const tc=totCaps();
+ $('#boats').innerHTML=BOATS.map((B,b)=>{const first=b*14+1,lk=!boatOpen(b);
+  return`<button class="boat" data-b="${b}"><canvas></canvas><div><h4>${B.name}${lk?'<span class="pv">Taster</span>':''}</h4><p>Ports ${first}–${first+13}. ${B.blurb}</p><div class="st">${cap(true)}${lk?`${UNLOCK[b]-tc} more caps to unlock · try port ${first} now`:`${boatCaps(b)}/42`}</div></div></button>`}).join('')+
+  `<button class="boat" data-b="99" ${isOpen(99)?'':'disabled'}><canvas></canvas><div><h4>Port 99: The Convoy</h4><p>Two boats in one hurricane. The final port.</p><div class="st">${cap(true)}${isOpen(99)?`${caps(99)}/3`:'Unlock every boat and beat port 98'}</div></div></button>`;
+ [...document.querySelectorAll('#boats canvas')].forEach((c,i)=>thumb(c,i<7?(i===1?['tug','barge']:[BOATS[i].id]):['fish','tug']));
+ show('fleet');
+}
+function ports(b){
+ if(b===99){start(99);return}
+ curBoat=b;G=null;W=400;resize();mode='ports';$('#hud').hidden=true;const B=BOATS[b];$('#pTitle').textContent=B.name;
+ $('#pTot').innerHTML=`${cap(true)}${boatCaps(b)}/42`;
+ const pn=$('#pNote');pn.hidden=boatOpen(b);if(!boatOpen(b))pn.innerHTML=`<b>Taster.</b> Port ${b*14+1} is free to try. The rest of the ${B.name.toLowerCase()} unlocks at ${UNLOCK[b]} caps. You have ${totCaps()}, so ${UNLOCK[b]-totCaps()} to go. Earn them on the boats you've already unlocked.`;
+ $('#grid').innerHTML=Array.from({length:14},(_,i)=>{const n=b*14+i+1,r=recipe(n),open=isOpen(n),s=caps(n);
+  const tag=[TNAME[r.type],r.w0.map(w=>WNAME[w]).join(' · ')||(r.inc.length?'Calm':''),r.p>=12&&!r.boss?'Rough':''].filter(Boolean).join(' · ')+(r.inc.length?' → '+r.inc.map(q=>WNAME[q.w]).join(', '):'')||'Calm';
+  return`<button class="lv${r.boss?' boss':''}" data-n="${n}" ${open?'':'disabled'}><b>${n}</b><span>${r.name}</span><em>${tag}</em>${open?`<span class="cp">${[1,2,3].map(k=>cap(k<=s)).join('')}</span>${P.b&&P.b[n]?`<em>Best ${P.b[n].toLocaleString()}</em>`:''}`:`<small>${boatOpen(b)?'Locked':`${UNLOCK[b]-totCaps()} caps to unlock`}</small>`}</button>`}).join('');
+ show('ports');
+}
+$('#boats').addEventListener('click',e=>{const b=e.target.closest('.boat');if(b&&!b.disabled){tone(660,.08);ports(+b.dataset.b)}});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled){tone(660,.08);start(+b.dataset.n)}});
+$('#bPlay').onclick=e=>{tone(523,.1,'triangle',.08);const n=+e.currentTarget.dataset.n;if((P.help||0)<2){P.afterHelp=n;show('help');return}start(n)};
+$('#bHelpT').onclick=()=>{P.afterHelp=0;show('help')};
+$('#bCrew').onclick=()=>{tone(660,.08);crew()};
+$('#bCrewBack').onclick=()=>{mode='title';show('title');title()};
+document.querySelector('#crew .tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;crewTab=b.dataset.t;document.querySelectorAll('#crew .tabs button').forEach(x=>x.classList.toggle('on',x===b));renderCrew()});
+$('#join').addEventListener('submit',e=>{e.preventDefault();const v=$('#jName').value.trim().slice(0,20);if(!v)return;P.name=v;save();cloudSave();boardSave();tone(784,.15,'triangle',.07);renderCrew()});
+$('#track').addEventListener('click',e=>{const m=e.target.closest('.med');if(!m||m.classList.contains('fin')&&m.classList.contains('lk'))return;tone(660,.08);+m.dataset.b===99?start(99):ports(+m.dataset.b)});
+$('#bFleetT').onclick=()=>{tone(523,.1,'triangle',.08);fleet()};
+$('#bHelp').onclick=()=>show('help');
+$('#bGotIt').onclick=()=>{P.help=2;save();const n=P.afterHelp;delete P.afterHelp;if(n)start(n);else if(mode==='fleet')show('fleet');else{show('title');title()}};
+$('#bHome').onclick=()=>{mode='title';show('title');title()};
+$('#bFleet').onclick=()=>fleet();
+$('#bBack').onclick=e=>{e.stopPropagation();G.n===99?fleet():ports(G.lv.b)};
+$('#panel').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;if(a==='brag'){const btn=e.target,txt=G.brag;if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}const ok=()=>{btn.textContent='Copied!';tone(988,.1,'triangle',.06)};try{navigator.clipboard.writeText(txt).then(ok,()=>{btn.textContent='Copy failed'})}catch(_){btn.textContent='Copy failed'}return}const n=G.n;if(a==='next')start(n+1);else if(a==='retry')start(n);else if(a==='earn'){let b=0;for(let i=0;i<7;i++)if(boatOpen(i))b=i;ports(b)}else n===99?fleet():ports(G.lv.b)});
+function nextPort(){for(let pass=0;pass<2;pass++)for(let n=1;n<=98;n++){const b=Math.floor((n-1)/14);if(!boatOpen(b)||!isOpen(n))continue;if(pass===0?caps(n)===0:caps(n)<3)return n}return isOpen(99)?99:1}
+function title(){curBoat=0;W=400;resize();const c=totCaps(),r=rankOf(c),nx2=RANKS[r+1],lo=RANKS[r][0],pc=nx2?Math.round((c-lo)/(nx2[0]-lo)*100):100;
+ const score=Object.values(P.b||{}).reduce((a,v)=>a+v,0),done=Object.keys(P.s).filter(k=>P.s[k]>0).length,nP=nextPort(),fmt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1)+'k':v.toLocaleString();
+ $('#cCaps').innerHTML=`${cap(true)}${c}`;$('#cScore').innerHTML=`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#fff" stroke="#a86c00" stroke-width="1.5" stroke-linejoin="round"/></svg>${fmt(score)}`;
+ $('#rib').textContent=RANKS[r][1];$('#xpT').textContent=nx2?`${nx2[0]-c} caps to ${nx2[1]}`:'Top of the fleet';requestAnimationFrame(()=>$('#xpI').style.width=pc+'%');
+ $('#playT').textContent=nP===99?'The Convoy':`Port ${nP}`;$('#bPlay').dataset.n=nP;
+ const cb=BOATS.reduce((a,_,b)=>boatOpen(b)?b:a,0),nb=UNLOCK.findIndex(u=>u>c);
+ $('#vTitle').textContent=nb>0?`${BOATS[nb].name} in ${UNLOCK[nb]-c} caps`:'Whole fleet unlocked';
+ $('#track').innerHTML=`<span class="fill" style="width:calc((100% - 40px) * ${Math.min(1,cb/7+(nb>0?(c-UNLOCK[nb-1])/(UNLOCK[nb]-UNLOCK[nb-1])/7:1/7)).toFixed(3)})"></span>`+BOATS.map((B,b)=>`<button class="med${boatOpen(b)?'':' lk'}${b===cb?' cur':''}" data-b="${b}" aria-label="${B.name}"><canvas></canvas>${boatOpen(b)?'':`<i>${UNLOCK[b]}</i>`}</button>`).join('')+`<button class="med fin${isOpen(99)?'':' lk'}" data-b="99" aria-label="Port 99">99</button>`;
+ [...document.querySelectorAll('#track canvas')].forEach((cn,b)=>{const ctx=cn.getContext('2d');cn.width=cn.height=76;const keep=cx;cx=ctx;const D=HULL[BOATS[b].id],sc=88/D.span;ctx.setTransform(sc,0,0,sc,38,46);ART[BOATS[b].id]();cx=keep});
+ titleCrew();
+ $('#vs').innerHTML=`<div><b>${c}</b>of 297 caps</div><div><b>${done}</b>of 99 ports</div><div><b>${score.toLocaleString()}</b>total score</div>`;
+}
+
+/* ---------- input & loop ---------- */
+const wx=e=>(e.clientX-app.getBoundingClientRect().left)/S;
+cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;G.drag=true;G.tx=wx(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!ac)tone(1,.01,'sine',.001)});
+cv.addEventListener('pointermove',e=>{if(mode==='play'&&G.drag)G.tx=wx(e)});
+cv.addEventListener('pointerup',()=>{if(mode==='play'&&G.drag){G.drag=false;drop()}});
+cv.addEventListener('pointercancel',()=>{if(G)G.drag=false});
+addEventListener('keydown',e=>{if(mode!=='play')return;if(e.key==='ArrowLeft')G.tx-=24;if(e.key==='ArrowRight')G.tx+=24;if(e.key===' '||e.key==='ArrowDown'){e.preventDefault();drop()}});
+let last=performance.now(),acc=0;
+function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=16.67){step();acc-=16.67}draw();requestAnimationFrame(frame)}
+resize();title();requestAnimationFrame(frame);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__keel={start,drop,recipe,fleet,ports,get G(){return G},P,HULL};
+}
+</script>
+</body>
+</html>
