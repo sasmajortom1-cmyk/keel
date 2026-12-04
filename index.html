@@ -256,7 +256,7 @@ const SK=[
 const HULL={
  fish:{parts:()=>[RB(0,7,250,14),RB(-98,-24,50,48),RB(121,-9,8,18)],stab:.62,K:.055,lift:26,half:130,span:300,marks:[-20,70],light:[-98,-92]},
  tug:{parts:()=>[RB(0,7,200,14),RB(10,-30,56,60)],stab:.6,K:.06,lift:24,half:105,span:250,marks:[-70,70],light:[10,-96]},
- barge:{parts:()=>[RB(0,6,190,12),RB(-91,-8,8,16),RB(91,-8,8,16)],stab:.62,K:.05,lift:14,half:100,span:210,marks:[-40,40],light:[0,-30]},
+ barge:{parts:()=>[RB(0,6,190,12),RB(-91,-8,8,16),RB(91,-8,8,16)],stab:.62,K:.033,lift:14,half:100,span:210,marks:[-40,40],light:[0,-30]},
  paddle:{parts:()=>[RB(0,7,240,14),RB(-20,-40,24,80),RB(-116,-5,8,10),RB(116,-5,8,10)],stab:.6,K:.055,lift:28,half:125,span:280,marks:[-72,50],light:[-20,-90]},
  sub:{parts:()=>[RB(0,7,150,14),RB(104,15,64,10,{angle:.35}),RB(-104,15,64,10,{angle:-.35}),RB(40,-26,32,52)],stab:.52,K:.075,lift:12,half:140,span:320,marks:[-50,-5],light:[40,-58]},
  box:{parts:()=>[RB(0,7,300,14),RB(130,-40,36,80),RB(-146,-10,8,20)],stab:.58,K:.02,lift:26,half:155,span:340,marks:[-90,40],light:[130,-86]},
@@ -278,7 +278,7 @@ const BOATS=[
   intro:'A cabin sits mid-deck. Stack either side of it.',boss:{name:'Towline',type:'plan',w:['wind','night','rogue'],tip:'Boss port. A night tow with rogue waves.'},
   tips:{8:'Now with a barge in tow. Two decks to balance.'},
   names:['Harbour Mouth','Bollard Row','Fender Quay','Mooring Lines','Rope Walk','Towpath','Slack Water','Barge Basin','Warp Point','Heaving Line','Night Tow','Breakwater','Gale Tow','Towline'],
-  plans:{6:[P8('crate',-62,-20,0),P8('crate',66,-20,0),P8('small',66,-55,0)],8:[P8('crate',-24,-20,1),P8('crate',24,-20,1),P8('long',0,-50,1),P8('small',70,-15,0)],13:[P8('crate',-48,-20,1),P8('crate',0,-20,1),P8('crate',48,-20,1),P8('long',-24,-50,1),P8('crate',48,-60,1),P8('crate',-62,-20,0),P8('sack',70,-24,0)],14:[P8('crate',-48,-20,1),P8('crate',0,-20,1),P8('crate',48,-20,1),P8('long',-24,-50,1),P8('crate',48,-60,1),P8('barrel',-24,-79,1),P8('barrel',-62,-19,0),P8('crate',70,-20,0)]}},
+  plans:{6:[P8('crate',-62,-20,0),P8('crate',66,-20,0),P8('small',66,-55,0)],8:[P8('crate',-24,-20,1),P8('crate',24,-20,1),P8('small',0,-55,1),P8('small',70,-15,0)],13:[P8('crate',-48,-20,1),P8('crate',0,-20,1),P8('crate',48,-20,1),P8('long',-24,-50,1),P8('crate',48,-60,1),P8('crate',-62,-20,0),P8('sack',70,-24,0)],14:[P8('crate',-48,-20,1),P8('crate',0,-20,1),P8('crate',48,-20,1),P8('long',-24,-50,1),P8('crate',48,-60,1),P8('barrel',-24,-79,1),P8('barrel',-62,-19,0),P8('crate',70,-20,0)]}},
  {id:'paddle',name:'Paddle steamer',blurb:'A funnel splits the deck, and its smoke hides the drop.',sky:[2,0,1],smoke:1,
   pool:['fog','wind','night'],cargo:[['trunk','small'],['crate'],['sack'],['long'],['barrel']],
   intro:'The funnel splits the deck. Its smoke hides the drop.',boss:{name:'Last Crossing',type:'plan',w:['wind','fog','rogue'],tip:'Boss port. Smoke, fog and rogue waves.'},
@@ -288,7 +288,7 @@ const BOATS=[
   pool:['night','fog','wind'],cargo:[['small','crate'],['tank'],['barrel'],['iron'],['long']],
   intro:'Round hull. Load her before the dive timer runs out.',boss:{name:'Crash Dive',type:'load',w:['night','rogue'],tip:'Boss port. Night, rogue waves and a short dive clock.'},
   names:['Sound Bay','Periscope Point','Ballast Quay','Sonar Reef','Trim Tank','Deep Sound','Silent Run','Hydrophone','Kelp Trench','Black Water','Pressure Line','Abyss Edge','Cold Front','Crash Dive'],
-  plans:{6:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('small',-28,-55,0)],8:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('tank',-28,-49,0),P8('small',-28,-73,0)],13:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('long',-28,-50,0),P8('tank',-28,-69,0),P8('small',-28,-93,0)]}},
+  plans:{6:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('small',-28,-55,0)],8:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('tank',-28,-49,0),P8('small',-28,-73,0)],13:[P8('crate',-52,-20,0),P8('crate',-4,-20,0),P8('small',-52,-55,0),P8('small',-4,-55,0),P8('tank',-28,-79,0)]}},
  {id:'box',name:'Container ship',blurb:'Boxes swing on the crane. Time the drop into the slots.',sky:[1,0,2],swing:1,ww:()=>440,
   pool:['rogue','rain','wind'],cargo:[['cont'],['cont'],['crate'],['iron'],['cont']],
   intro:'Containers swing on the crane. Time the drop.',boss:{name:'Full Stack',type:'plan',w:['wind','rain','rogue'],tip:'Boss port. Nine boxes, three high, in a gale.'},
@@ -298,14 +298,14 @@ const BOATS=[
   pool:['ice','night','rain'],cargo:[['barrel','crate'],['tank'],['iron'],['cont'],['long']],
   intro:'Low and heavy. Every lost load costs two lifebuoys.',boss:{name:'Supertanker',type:'load',w:['ice','night','rogue'],tip:'Boss port. Ice, night and rogue waves.'},
   names:['Jetty One','Manifold','Pump Room','Slop Tank','Ballast Run','Ice Field','Cargo Line','Deep Draught','Polar Route','Crude Bay','Long Haul','Black Squall','Frozen Strait','Supertanker'],
-  plans:{6:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('long',-20,-50,0)],8:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('crate',85,-20,0),P8('long',-20,-50,0),P8('small',85,-55,0)],13:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('crate',85,-20,0),P8('iron',149,-17,0),P8('cont',-20,-54,0),P8('cont',50,-54,0),P8('small',149,-49,0)]}},
+  plans:{6:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('long',-20,-50,0)],8:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('crate',85,-20,0),P8('long',-20,-50,0),P8('small',85,-55,0)],13:[P8('crate',-55,-20,0),P8('crate',15,-20,0),P8('crate',85,-20,0),P8('crate',149,-20,0),P8('cont',-20,-54,0),P8('cont',50,-54,0),P8('small',149,-55,0)]}},
  {id:'carrier',name:'Aircraft carrier',blurb:'Park jets and helicopters around the island.',sky:[1,3,2],ww:()=>480,
   pool:['lightning','wind','fog'],cargo:[['jet','crate'],['heli'],['cont'],['iron'],['jet']],
   intro:'Park jets and helicopters around the island.',boss:{name:"Admiral's Gale",type:'plan',w:['wind','lightning','rogue'],tip:'Boss port. Lightning and rogue waves.'},
   names:['Flight Deck','Arrestor Wire','Catapult','Hangar Bay','Plane Guard','Night Ops','Recovery','Ready Room','Island Watch','Fog Bank','Scramble','Storm Watch','Thunderhead',"Admiral's Gale"],
-  plans:{6:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('heli',128,-13,0)],8:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('heli',128,-13,0),P8('heli',128,-39,0)],13:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('jet',-105,-27,0),P8('jet',-31,-27,0),P8('heli',128,-13,0),P8('heli',128,-39,0)],14:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('jet',-105,-27,0),P8('jet',-31,-27,0),P8('jet',-68,-45,0),P8('heli',128,-13,0),P8('heli',128,-39,0)]}}
+  plans:{6:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('heli',128,-13,0)],8:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('heli',128,-13,0),P8('heli',128,-39,0)],13:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('jet',-105,-27,0),P8('jet',-31,-27,0),P8('heli',128,-13,0),P8('heli',128,-39,0)],14:[P8('jet',-142,-9,0),P8('jet',-68,-9,0),P8('jet',6,-9,0),P8('jet',-105,-27,0),P8('jet',-31,-27,0),P8('heli',128,-13,0),P8('heli',128,-39,0)]}}
 ];
-const R=[null,['load',0,1,4],['load',0,1.1,5],['marks',0,1.1,5],['load',1,1.15,6],['tower',1,1.2,9],['plan',1,1.25,0],['timed',0,1.2,6],['plan',1,1.3,0],['load',2,1.3,7],['tower',2,1.35,10],['timed',1,1.4,7],['load',1,1.8,7],['plan',2,1.9,0],['boss',3,1.8,9]];
+const R=[null,['load',0,1,4],['load',0,1.1,5],['marks',0,1.1,5],['load',1,1.15,6],['tower',1,1.1,11],['plan',1,1.25,0],['timed',0,1.2,6],['plan',1,1.3,0],['load',2,1.3,7],['tower',2,1.2,13],['timed',1,1.4,7],['load',1,1.6,6],['plan',2,1.45,0],['boss',3,1.45,8]];
 const WTIP={wind:'Wind drags falling cargo. The guide shows where.',rain:'Rain. The deck is slippery.',fog:'Fog. The guide fades early.',night:'Night. Watch for the lighthouse beam.',rogue:'Rogue waves! Watch for the warning.',ice:'Ice. Everything slides.',lightning:'Lightning strikes the tallest cargo.'};
 const TTIP={load:'Load it all and let it settle.',timed:'Timed port. Load before the tide turns.',marks:'Land cargo on every painted mark.',tower:'Stack up to the dotted line.',plan:'Loading plan. Fill every outline with the right cargo.'};
 const WNAME={snow:'Snow',wind:'Wind',rain:'Rain',fog:'Fog',night:'Night',rogue:'Rogue waves',ice:'Ice',lightning:'Lightning'};
@@ -314,16 +314,16 @@ const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.i
 function skyFor(w,B,p){return w.includes('night')?5:w.includes('ice')?7:w.includes('rain')||w.includes('lightning')?4:w.includes('fog')?6:p===14?4:B.sky[p%3]}
 function recipe(n){
  if(n===99){const plan=[P8('pot',-46,-14,0),P8('crate',0,-20,0),P8('crate',48,-20,0),P8('long',24,-50,0),P8('crate',-62,-20,1),P8('small',-62,-55,1),P8('crate',70,-20,1),P8('barrel',70,-59,1)];
-  return{n,b:7,p:1,B:{id:'convoy',name:'The Convoy',boss:{}},name:'The Convoy',type:'plan',boss:true,final:true,w:['wind','rogue'],w0:['wind'],inc:[{w:'rogue',at:3}],a:7,s:1.3,c:plan.length,queue:plan.map(q=>q[0]),sky:4,sky0:4,
-   tip:'The final port. Two boats, one hurricane.',time:0,marks:0,tower:0,plan,spares:2,wind:1.3,hulls:[{id:'fish',x:170},{id:'tug',x:480}],ww:640}}
+  return{n,b:7,p:1,B:{id:'convoy',name:'The Convoy',boss:{}},name:'The Convoy',type:'plan',boss:true,final:true,w:['wind','rogue'],w0:['wind'],inc:[{w:'rogue',at:4}],a:5,s:1.3,c:plan.length,queue:plan.map(q=>q[0]),sky:4,sky0:4,
+   tip:'The final port. Two boats, one hurricane.',time:0,marks:0,tower:0,plan,spares:4,wind:.6,hulls:[{id:'fish',x:170},{id:'tug',x:480}],ww:640}}
  const b=Math.floor((n-1)/14),p=(n-1)%14+1,B=BOATS[b],r=R[p],rand=rng(n*7919+3);
  let w=[];
  if(p===14)w=B.boss.w.slice();
  else if(p>=4&&p<=6)w=[B.pool[p-4]];
  else{const pool=B.pool.slice();for(let k=0;k<r[1];k++)w.push(pool.splice(Math.floor(rand()*pool.length),1)[0])}
  const tier=p<3?0:p<6?1:p<9?2:p<12?3:4,mix=B.cargo.slice(0,tier+1).flat();
- const type=p===14?B.boss.type:r[0],plan=type==='plan'?B.plans[p]:null,c=plan?plan.length:r[3],mul=r[2]*(1+b*.05);
- const queue=plan?plan.map(q=>q[0]):Array.from({length:c},(_,k)=>k===0?mix[0]:mix[Math.floor(rand()*mix.length)]);
+ const type=p===14?B.boss.type:r[0],plan=type==='plan'?B.plans[p]:null,c=plan?plan.length:B.dive&&type!=='tower'?Math.max(4,Math.round(r[3]*.7)):r[3],mul=r[2]*(1+b*.05);
+ const queue=plan?plan.map(q=>q[0]):(()=>{const pool=type==='tower'?mix.filter(k=>k!=='barrel'&&k!=='tank'):mix,q=[];let br=0;const cap=Math.max(1,Math.floor(c/4));for(let k=0;k<c;k++){let x=k===0?pool[0]:pool[Math.floor(rand()*pool.length)];if(x==='barrel'&&(br>=cap||q[k-1]==='barrel')){const alt=pool.filter(y=>y!=='barrel');x=alt[Math.floor(rand()*alt.length)]||'crate'}if(x==='barrel')br++;q.push(x)}return q})();
  let w0=[],inc=[];const at=f=>Math.max(1,Math.min(c-1,Math.round(c*f)));
  if(p>=4&&p<=6)inc=[{w:w[0],at:at(.4)}];
  else if(w.length===1){if(rand()<.5)w0=[w[0]];else inc=[{w:w[0],at:at(.45)}]}
@@ -331,9 +331,9 @@ function recipe(n){
  let tip=p===1?B.intro:p===14?B.boss.tip:(B.tips&&B.tips[p])||TTIP[type]||'';
  if(p===12)tip='Rough seas. Drop when she levels.';
  if(type==='plan'&&p===6)tip=TTIP.plan;
- let time=0;if(type==='timed')time=c*4.5+6;if(B.dive)time=p===14?c*4.4+6:c*5.5+8;
- return{n,b,p,B,name:B.names[p-1],type,boss:p===14,w,a:5*mul*(type==='tower'||type==='plan'?.75:1),s:.8+mul*.25,c,queue,sky:skyFor(w,B,p),sky0:skyFor(w0,B,p),w0,inc,tip,time,
-  marks:type==='marks'?2:0,tower:type==='tower'?(p<8?120:170):0,plan,spares:plan?(p<10||p===14?2:1):0,wind:w.includes('wind')?(p===14?1.4:1):0,
+ let time=0;if(type==='timed')time=c*4.5+6;if(B.dive)time=p===14?c*5.5+8:type==='plan'?c*12+20:c*6+10;
+ return{n,b,p,B,name:B.names[p-1],type,boss:p===14,w,a:5*mul*(type==='tower'?.45:type==='plan'?.55:1),s:.8+mul*.25,c,queue,sky:skyFor(w,B,p),sky0:skyFor(w0,B,p),w0,inc,tip,time,
+  marks:type==='marks'?2:0,tower:type==='tower'?(p<8?85:110):0,plan,spares:plan?(p===14?4:p<10?2:1):0,wind:w.includes('wind')?(p===14?1.4:1):0,
   hulls:B.hulls?B.hulls(p):[{id:B.id,x:(B.ww?B.ww(p):400)/2}],ww:B.ww?B.ww(p):400};
 }
 
@@ -496,19 +496,19 @@ const hullAt=x=>G.hulls.reduce((a,h)=>Math.abs(h.x-x)<Math.abs(a.x-x)?h:a,G.hull
 function start(n,force){
  const lv=recipe(n);if(lv.b<7)curBoat=lv.b;
  W=lv.ww;eng=Engine.create();eng.gravity.y=1;eng.positionIterations=14;eng.velocityIterations=12;
- const wx={};for(const w of lv.w0)wx[w]=1;const slick=wx.ice?2:wx.rain?1:0;
+ const wx={};for(const w of lv.w0)wx[w]=1;const slick=lv.type==='plan'?0:wx.ice?2:wx.rain?1:0;
  const hulls=lv.hulls.map(hs=>{const D=HULL[hs.id],parts=D.parts();for(const q of parts){q.friction=[1,.3,.06][slick];q.frictionStatic=[2,.4,.08][slick];q.restitution=0}
   const body=Body.create({parts});Body.setStatic(body,true);Composite.add(eng.world,body);
   return{id:hs.id,D,x:hs.x,body,c0:{x:body.position.x,y:body.position.y},load:0,extra:0,sink:0,sinkY:0,ang:0,by:wy(hs.x)-D.lift,pby:0,bvy:0}});
  const marks=lv.marks?HULL[lv.hulls[0].id].marks.map(x=>({x,on:0})):[];
  G={n,lv,B:lv.B,hulls,queue:lv.queue.slice(),bodies:[],hearts:3,held:null,hx:W/2,tx:W/2,hv:0,th:0,thv:0,dive:0,sunk:0,settle:0,cool:30,fx:[],smoke:[],drag:false,time:lv.time,marks,
-  slots:(lv.plan||[]).map(([k,x,y,h])=>({k,x,y,h:h||0,on:0})),spares:lv.spares,rg:null,rgNext:t+7+Math.random()*3,bolt:null,ltNext:t+6+Math.random()*3,slick,wx,inc:lv.inc.map(q=>({...q,st:0})),dropped:0,land:0,keelS:0,playS:0,t0:t,spares0:lv.spares,pops:[],skyMix:lv.sky===lv.sky0?1:0,baro:1-.3*lv.w0.length,lastTick:0,oc:0};
- {const p=lv.p,R=Math.random,f=force||{},dec=new Date().getMonth()===11,icy=['tanker','carrier','sub','box'].includes(lv.B.id)||lv.w.includes('ice');G.egg={};G.stormI=0;G.bonus=0;G.shake=0;
+  slots:(()=>{const P=(lv.plan||[]).map(([k,x,y,h])=>({k,x,y,h:h||0,on:0}));for(let i=0;i<hulls.length;i++){const q=P.filter(s=>s.h===i);if(!q.length)continue;const cx=q.reduce((a,s)=>a+s.x,0)/q.length,hf=hulls[i].D.half;for(const s of q){const o=T[s.k],hw=o.r||o.w/2;s.x=Math.max(-hf+hw+4,Math.min(hf-hw-4,cx+(s.x-cx)*({fish:1.06,sub:1.03}[hulls[i].id]||1.16)))}}return P})(),spares:lv.spares,rg:null,rgNext:t+7+Math.random()*3,bolt:null,ltNext:t+6+Math.random()*3,slick,wx,inc:lv.inc.map(q=>({...q,st:0})),dropped:0,land:0,keelS:0,playS:0,t0:t,spares0:lv.spares,pops:[],skyMix:lv.sky===lv.sky0?1:0,baro:1-.3*lv.w0.length,lastTick:0,oc:0};
+ if(!(force&&force.off)){const p=lv.p,R=Math.random,f=force||{},dec=new Date().getMonth()===11,icy=['tanker','carrier','sub','box'].includes(lv.B.id)||lv.w.includes('ice');G.egg={};G.stormI=0;G.bonus=0;G.shake=0;
   if(f.snow||(p>=2&&!lv.w.includes('rain')&&R()<(dec?.3:.1))){G.egg.snow={st:0};G.wx.snow=G.wx.snow||0}
-  if(f.storm||((p>=10||lv.boss)&&R()<(lv.boss?.35:.2)))G.egg.storm={st:0,at:Math.max(1,Math.round(lv.c*.45))};
+  if(f.storm||(lv.type!=='plan'&&(p>=10||lv.boss)&&R()<(lv.boss?.35:.2)))G.egg.storm={st:0,at:Math.max(1,Math.round(lv.c*.45))};
   if(f.berg||(p>=8&&R()<(icy?.35:.12)))G.egg.berg={st:0,at:Math.max(1,Math.round(lv.c*.3))};
   if(f.whale||R()<.25)G.egg.whale={at:t+(f.whale?2:6+R()*14),x:60+R()*(W-120)};
-  G.capt={st:'hidden',y:0,mood:'calm',say:'',next:t+1.4,hello:p===1};}
+  G.capt={st:'hidden',y:0,mood:'calm',say:'',next:t+1.4,hello:p===1};}else{G.egg={};G.stormI=0;G.bonus=0;G.shake=0;G.capt={st:'hidden',y:0,mood:'calm',say:'',next:1e9}}
  Events.on(eng,'collisionStart',e=>{for(const p of e.pairs){const a=p.bodyA,b=p.bodyB;if(Math.hypot(a.velocity.x-b.velocity.x,a.velocity.y-b.velocity.y)>2.5&&t-(G.lt||0)>.08){G.lt=t;sThunk()}}});
  mode='play';show('');$('#hud').hidden=false;hud();resize();
  const tip=$('#tip');tip.textContent=lv.tip;tip.hidden=false;tip.style.opacity=1;clearTimeout(start.tt);start.tt=setTimeout(()=>tip.style.opacity=0,4000);
@@ -520,7 +520,7 @@ const half=k=>T[k].r||T[k].h/2;
 function drop(){
  if(!G||!G.held||mode!=='play')return;
  const k=G.held.k,r=rope()+half(k),x=G.hx+Math.sin(G.th)*r,y=beamY()+Math.cos(G.th)*r,o=T[k],f=[1,.55,.25][G.slick];
- const opt={density:.001*o.d,friction:(o.r?.6:.9)*f,frictionStatic:(o.r?.8:1.2)*f,restitution:.04,frictionAir:.012,angle:0};
+ const opt={density:.001*o.d,friction:(o.r?.7:1)*f,frictionStatic:(o.r?1:1.5)*f,restitution:.04,frictionAir:.012,angle:0};
  const b=o.r?Bodies.circle(x,y,o.r,opt):RB(x,y,o.w,o.h,opt);
  b.k=k;b.col=G.held.col;b.blink=Math.random()*5;Composite.add(eng.world,b);Body.setVelocity(b,{x:0,y:0});
  G.bodies.push(b);G.dropped++;G.held=null;G.cool=G.time?22:32;G.settle=0;sDrop();hud();
@@ -550,7 +550,7 @@ function step(){
    if(G.stormI>.5&&Math.random()<.008){flash=.9;sThunder()}}
   if(E.berg){const b=E.berg,h=G.hulls.reduce((a,x)=>x.x>a.x?x:a,G.hulls[0]);
    if(b.st===0&&G.dropped>=b.at&&mode==='play'){b.st=1;b.x=W+150;wxToast('Iceberg off the bow!');tone(220,.5,'sine',.06,170);hud()}
-   else if(b.st===1){b.x-=.75;if(b.x-44<=h.x+h.D.half*.92){b.st=2;h.bumpT=t;G.shake=1;sBerg();capt('shock','Iceberg!');for(const o of G.bodies)if(hullAt(o.position.x)===h)Body.applyForce(o,o.position,{x:-o.mass*.0022,y:-o.mass*.0012})}}
+   else if(b.st===1){b.x-=.75;if(b.x-44<=h.x+h.D.half*.92){b.st=2;h.bumpT=t;h.bumpK=G.slots.length?.45:1;G.shake=1;sBerg();capt('shock','Iceberg!');if(!G.slots.length)for(const o of G.bodies)if(hullAt(o.position.x)===h)Body.applyForce(o,o.position,{x:-o.mass*.0022,y:-o.mass*.0012})}}
    else if(b.st===2){b.x+=.45;if(b.x>W+170){b.st=3;if(mode==='play'&&!G.sunk)bonus(300,'Iceberg dodged! +300')}}}
   if(E.whale&&!E.whale.done&&t>E.whale.at){E.whale.t0=E.whale.t0||t;if(t-E.whale.t0>6)E.whale.done=1}
   G.shake*=.9;
@@ -558,11 +558,11 @@ function step(){
  if((G.wx.fog||0)>.35&&mode==='play'){if(!G.fogNext)G.fogNext=t+1.5;if(t>G.fogNext){G.fogNext=t+13+Math.random()*9;sFoghorn();if(G.capt&&G.capt.st==='hidden'&&Math.random()<.5)capt('calm','Sound the horn!')}}
  if(G.skyMix<1&&G.inc.some(q=>q.st===2))G.skyMix=Math.min(1,G.skyMix+1/260);
  {const warn=G.inc.some(q=>q.st===1),tgt=Math.max(0,1-.3*Object.values(G.wx).reduce((a,v)=>a+v,0)-(warn?.25:0));G.baro+=(tgt-G.baro)*.02;
-  const sl=(G.wx.ice||0)>.5?2:((G.wx.rain||0)>.5||(G.wx.snow||0)>.5||(G.stormI||0)>.5)?1:0;if(sl!==G.slick){G.slick=sl;for(const h of G.hulls)for(const q of h.body.parts){q.friction=[1,.3,.06][sl];q.frictionStatic=[2,.4,.08][sl]}for(const b of G.bodies){const o=T[b.k],f=[1,.55,.25][sl];b.friction=(o.r?.6:.9)*f;b.frictionStatic=(o.r?.8:1.2)*f}}}
+  const sl=G.lv.type==='plan'?0:(G.wx.ice||0)>.5?2:((G.wx.rain||0)>.5||(G.wx.snow||0)>.5||(G.stormI||0)>.5)?1:0;if(sl!==G.slick){G.slick=sl;for(const h of G.hulls)for(const q of h.body.parts){q.friction=[1,.3,.06][sl];q.frictionStatic=[2,.4,.08][sl]}for(const b of G.bodies){const o=T[b.k],f=[1,.55,.25][sl];b.friction=(o.r?.7:1)*f;b.frictionStatic=(o.r?1:1.5)*f}}}
  // rogue waves
  if((G.wx.rogue||0)>.5){
   if(!G.rg&&t>G.rgNext&&mode==='play'){G.rg={x:-170,amp:0,warn:t};sHorn()}
-  if(G.rg&&t-G.rg.warn>2.2){G.rg.x+=2.7;G.rg.amp=Math.min(lv.boss?lv.a*1.9+10:lv.a*1.4+6,G.rg.amp+1.2);if(G.rg.x>W+180){G.rg=null;G.rgNext=t+9+Math.random()*5}}
+  if(G.rg&&t-G.rg.warn>2.2){G.rg.x+=2.7;G.rg.amp=Math.min(lv.boss?(lv.type==='plan'?lv.a*1.2+5:lv.a*1.5+7):lv.a*1.3+5,G.rg.amp+1.2);if(G.rg.x>W+180){G.rg=null;G.rgNext=t+9+Math.random()*5}}
  }
  // lightning
  if((G.wx.lightning||0)>.5&&mode==='play'){
@@ -579,7 +579,7 @@ function step(){
   h.load+=(h.D.K*m/100-h.load)*.03;
   if(h.sink){h.extra=Math.max(-1.9,Math.min(1.9,h.extra+h.sink*.03));h.sinkY+=.55}
   if(G.dive)h.sinkY+=.45;
-  h.ang=Math.atan(slope)*.55+h.load+h.extra+(h.bumpT?-.17*Math.exp(-(t-h.bumpT)*1.3)*Math.cos((t-h.bumpT)*5):0);h.pby=h.by;h.by=wy(h.x)-h.D.lift+tot*.6+h.sinkY;h.bvy=h.by-h.pby;
+  h.ang=Math.atan(slope)*.55+h.load+h.extra+(h.bumpT?-.17*(h.bumpK||1)*Math.exp(-(t-h.bumpT)*1.3)*Math.cos((t-h.bumpT)*5):0);h.pby=h.by;h.by=wy(h.x)-h.D.lift+tot*.6+h.sinkY;h.bvy=h.by-h.pby;
   const c=Math.cos(h.ang),s=Math.sin(h.ang);
   Body.setPosition(h.body,{x:h.x+h.c0.x*c-h.c0.y*s,y:h.by+h.c0.x*s+h.c0.y*c},true);Body.setAngle(h.body,h.ang,true);
   if(playing&&!G.sunk&&Math.abs(h.ang)/h.D.stab>.72&&t>(G.capWorry||0)){G.capWorry=t+7;capt('worried')}
@@ -601,12 +601,13 @@ function step(){
  for(const b of G.bodies){if(b.velocity.y>9)Body.setVelocity(b,{x:b.velocity.x,y:9});if(b.speed<1.2)Body.setAngularVelocity(b,b.angularVelocity*.85)}
  // overboard
  for(const b of G.bodies.slice()){const x=b.position.x;if(b.position.y>wy(x)+18||x<-120||x>W+120){Composite.remove(eng.world,b);G.bodies.splice(G.bodies.indexOf(b),1);if(x>-60&&x<W+60){splash(x,wy(x));sSplash()}
-  if(playing){G.hearts=Math.max(0,G.hearts-(G.B.spill||1));flash=1;capt('shock');G.pops.push({x:Math.max(60,Math.min(W-60,x)),y:wy(x)-30,g:4,l:1.2,txt:G.B.spill?'−2 lifebuoys':'−1 lifebuoy'});if(G.slots.length&&G.spares>0){G.spares--;G.queue.push(b.k);if(!G.held&&G.cool<=0)G.cool=20}hud();if(G.hearts<=0)end(false,G.B.spill?'Two lifebuoys a load on a tanker. The sea won.':'Three loads lost to the sea.')}}}
+  if(playing){G.hearts=Math.max(0,G.hearts-(G.B.spill||1));flash=1;capt('shock');G.pops.push({x:Math.max(60,Math.min(W-60,x)),y:wy(x)-30,g:4,l:1.2,txt:G.B.spill?'−2 lifebuoys':'−1 lifebuoy'});if(G.slots.length&&G.spares>0){G.spares--;G.queue.unshift(b.k);if(!G.held&&G.cool<=0)G.cool=20}hud();if(G.hearts<=0)end(false,G.B.spill?'Two lifebuoys a load on a tanker. The sea won.':'Three loads lost to the sea.')}}}
  for(const p of G.fx){p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l-=.025}G.fx=G.fx.filter(p=>p.l>0);
  // marks and plan
  const h0=G.hulls[0];
  for(const mk of G.marks)mk.on=G.bodies.some(b=>{const l=toLocal(h0,b.position.x,b.position.y);return Math.abs(l.x-mk.x)<24&&l.y<0&&l.y>-60&&b.speed<1.5})?1:0;
- if(G.slots.length){const used=new Set();for(const sl of G.slots){const o=T[sl.k],h=G.hulls[sl.h];sl.on=0;for(const b of G.bodies){if(b.k!==sl.k||used.has(b))continue;const l=toLocal(h,b.position.x,b.position.y);const tol=Math.max(18,(o.w||0)*.34);if(Math.abs(l.x-sl.x)>tol||Math.abs(l.y-sl.y)>18)continue;if(!o.r){const per=o.w===o.h?Math.PI/2:Math.PI;let ra=((b.angle-h.ang)%per+per)%per;if(ra>per/2)ra-=per;if(Math.abs(ra)>.3)continue}sl.on=1;used.add(b);break}}
+ if(G.slots.length){const mg=new Set();for(const sl of G.slots){const o=T[sl.k],h=G.hulls[sl.h];let bb=null,bd=1e9;for(const b of G.bodies){if(b.k!==sl.k||mg.has(b))continue;const l=toLocal(h,b.position.x,b.position.y),d=Math.abs(sl.x-l.x)+Math.abs(sl.y-l.y);if(d<bd){bd=d;bb=b}}if(bb){mg.add(bb);const b=bb;const l=toLocal(h,b.position.x,b.position.y),dx=sl.x-l.x,dy=sl.y-l.y;if((b.mgN||0)>360||Math.abs(dx)>(G.lv.boss?46:36)||Math.abs(dy)>24||Math.hypot(b.velocity.x,b.velocity.y)>2.6)continue;const c=Math.cos(h.ang),sn=Math.sin(h.ang),k=.12;let ra=0;if(!o.r){const per=o.w===o.h?Math.PI/2:Math.PI;ra=((b.angle-h.ang)%per+per)%per;if(ra>per/2)ra-=per;if(Math.abs(ra)>.6)ra=0}if(Math.abs(dx)<1.2&&Math.abs(ra)<.03)continue;b.mgN=(b.mgN||0)+1;Body.translate(b,{x:dx*c*k,y:dx*sn*k});if(ra)Body.setAngle(b,b.angle-ra*.15)}}
+ const used=new Set();for(const sl of G.slots){const o=T[sl.k],h=G.hulls[sl.h];sl.on=0;for(const b of G.bodies){if(b.k!==sl.k||used.has(b))continue;const l=toLocal(h,b.position.x,b.position.y);const bt=G.lv.boss?1.5:1,tol=Math.max(22,(o.w||0)*.4)*bt;if(Math.abs(l.x-sl.x)>tol||Math.abs(l.y-sl.y)>30*bt)continue;if(!o.r){const per=o.w===o.h?Math.PI/2:Math.PI;let ra=((b.angle-h.ang)%per+per)%per;if(ra>per/2)ra-=per;if(Math.abs(ra)>.38)continue}sl.on=1;used.add(b);break}}
   const oc=G.slots.filter(q=>q.on).length;if(oc!==G.oc){if(oc>G.oc)tone(880,.12,'triangle',.07);G.oc=oc;hud()}}
  // scoring: steady keel and landing grades
  if(mode==='play'&&!G.sunk&&!G.dive){G.playS++;G.keelS+=Math.max(0,1-Math.max(...G.hulls.map(h=>Math.abs(h.ang)/h.D.stab))/.3)}
@@ -624,14 +625,14 @@ function step(){
  const still=G.bodies.every(b=>Math.hypot(b.velocity.x,b.velocity.y-hullAt(b.position.x).bvy)<.4&&Math.abs(b.angularVelocity)<.03);
  G.settle=still&&!G.held&&!G.queue.length?G.settle+1:0;
  if(lv.type==='tower'){
-  const top=Math.min(...G.bodies.map(b=>b.bounds.min.y),9999);G.reach=top<h0.by-lv.tower;
+  G.reach=G.bodies.some(b=>{const h=hullAt(b.position.x);return Math.abs(b.position.x-h.x)<h.D.half+20&&b.bounds.min.y<h.by-lv.tower});
   if(G.reach&&still&&G.bodies.length){G.tw=(G.tw||0)+1;if(G.tw>45)end(true)}else G.tw=0;
   if(G.settle>60&&!G.reach)end(false,'Out of cargo before you reached the line.');
   return;
  }
  if(G.settle>55&&G.bodies.length){
   if(G.marks.length&&!G.marks.every(m=>m.on))end(false,'Missed a mark. Every painted spot needs cargo on it.');
-  else if(G.slots.length&&!G.slots.every(q=>q.on))end(false,"The load doesn't match the plan.");else end(true);
+  else if(G.slots.length&&!G.slots.every(q=>q.on)){if(G.settle>170)end(false,"The load doesn't match the plan.")}else end(true);
  }
 }
 const lv0name=g=>g.lv.name;
@@ -806,7 +807,7 @@ function draw(){
    if(G.slick===2){cx.fillStyle='rgba(230,246,255,.75)';cx.fillRect(-h.D.half+6,-2,2*h.D.half-12,5)}
    if(h===G.hulls[0])for(const mk of G.marks){cx.fillStyle=mk.on?'rgba(63,208,201,.9)':'rgba(255,255,255,.85)';cx.fillRect(mk.x-22,-3,44,4);cx.strokeStyle=mk.on?'#3fd0c9':'#fff';cx.lineWidth=2;cx.setLineDash([4,4]);cx.strokeRect(mk.x-22,-46,44,43);cx.setLineDash([])}
    cx.restore()}
-  if(G.lv.tower){const h0=G.hulls[0],ly=h0.by-G.lv.tower;cx.strokeStyle=G.reach?'#3fd0c9':'#fff';cx.lineWidth=3;cx.setLineDash([10,8]);cx.beginPath();cx.moveTo(h0.x-160,ly);cx.lineTo(h0.x+160,ly);cx.stroke();cx.setLineDash([]);cx.fillStyle='#ffc43d';cx.beginPath();cx.moveTo(h0.x+160,ly);cx.lineTo(h0.x+160,ly-26);cx.lineTo(h0.x+184,ly-19);cx.lineTo(h0.x+160,ly-12);cx.fill()}
+  if(G.lv.tower)for(const h of G.hulls){const ly=h.by-G.lv.tower,x0=h.x-h.D.half-8,x1=h.x+h.D.half+8;cx.strokeStyle=G.reach?'#3fd0c9':'#fff';cx.lineWidth=3;cx.setLineDash([10,8]);cx.beginPath();cx.moveTo(x0,ly);cx.lineTo(x1,ly);cx.stroke();cx.setLineDash([]);cx.fillStyle='#ffc43d';cx.beginPath();cx.moveTo(x1,ly);cx.lineTo(x1,ly-26);cx.lineTo(x1+24,ly-19);cx.lineTo(x1,ly-12);cx.fill()}
   const worst=G.hulls.reduce((a,h)=>Math.max(a,Math.abs(h.ang)/h.D.stab),0),fear=worst>.6||G.sunk||G.dive;
   for(const b of G.bodies)cargo(b.k,b.position.x,b.position.y,b.angle,fear||b.speed>3.5,1,b.blink,b.col);
   if(I('snow')>.05){const s=I('snow');cx.fillStyle='#fff';cx.strokeStyle='#fff';for(const b of G.bodies){const o=T[b.k];cx.save();cx.translate(b.position.x,b.position.y);cx.rotate(b.angle);if(o.r){cx.lineWidth=3.5*s;cx.beginPath();cx.arc(0,0,o.r+1,Math.PI*1.15,Math.PI*1.85);cx.stroke()}else{rr(-o.w/2,-o.h/2-3.5*s,o.w,4.5*s,2);cx.fill()}cx.restore()}}
