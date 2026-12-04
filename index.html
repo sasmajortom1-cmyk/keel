@@ -354,63 +354,79 @@ const cap=(on,gold)=>`<svg viewBox="0 0 60 48"><ellipse cx="30" cy="40" rx="26" 
 
 /* ---------- captains ---------- */
 const PRI={calm:0,happy:1,worried:2,shock:3};
-const hatCap=(crown,band,peak,badge)=>()=>{cx.fillStyle=crown;rr(-12,-35,24,9,4);cx.fill();cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=1;cx.stroke();cx.fillStyle=band;cx.fillRect(-12,-28,24,3.5);cx.fillStyle=peak;cx.beginPath();cx.ellipse(1,-24.5,13,3,0,0,7);cx.fill();if(badge){cx.fillStyle=badge;cx.beginPath();cx.arc(0,-31,2.6,0,7);cx.fill()}};
+const hatCap=(crown,band,peak,badge)=>()=>{cx.fillStyle=crown;rr(-12,-39,24,9,4);cx.fill();cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=1;cx.stroke();cx.fillStyle=band;cx.fillRect(-12,-32,24,3.5);cx.fillStyle=peak;cx.beginPath();cx.moveTo(-12,-28.6);cx.quadraticCurveTo(2,-25,14,-28.6);cx.lineTo(13,-27.6);cx.quadraticCurveTo(1,-24.4,-11,-27.6);cx.closePath();cx.fill();if(badge){cx.fillStyle=badge;cx.beginPath();cx.arc(0,-35,2.6,0,7);cx.fill()}};
 const CAPT={
- fish:{name:'Skipper Barnacle',at:[-112,-56],skin:'#f2c7a5',coat:'#f2c230',seed:.3,
+ fish:{name:'Skipper Barnacle',at:[-112,-56],skin:'#eab896',coat:'#f2c230',seed:.3,lines:1,brow:'#e8e8e8',browW:2.6,
   beard(){cx.fillStyle='#f6f6f6';for(const[x,y,r]of[[-7,-9,5.5],[0,-6,6.5],[7,-9,5.5],[-9.5,-14,3.8],[9.5,-14,3.8],[-3,-3,4],[3,-3,4]]){cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}cx.beginPath();cx.ellipse(-3.5,-13.5,4,2.2,.2,0,7);cx.ellipse(3.5,-13.5,4,2.2,-.2,0,7);cx.fill()},
   hat(){cx.fillStyle='#f2c230';cx.strokeStyle='#b88a00';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(1,-25,17,4.5,.08,0,7);cx.fill();cx.stroke();cx.beginPath();cx.arc(0,-26,11,Math.PI,0);cx.fill();cx.stroke()},
   hello:'Ahoy! Mind me boat.',win:'Arr, lovely job!',
   lines:{calm:['Steady as she goes.','Mind me lobster pots!','Smells like rain.','Forty years at sea, me.'],happy:['Arr, lovely!',"That's the stuff!",'Shipshape!'],worried:['Easy, easy!',"She's listing!",'Steady now!'],shock:['Me crates!','Man overboard!','Barnacles!']}},
- tug:{name:'Big Dot',at:[6,-82],skin:'#f5cdb0',coat:'#2a3f5f',seed:1.1,
-  back(){cx.fillStyle='#7a4a2a';for(const x of[-11,11]){cx.beginPath();cx.arc(x,-15,4.5,0,7);cx.fill()}},
-  hat(){cx.fillStyle='#d8432a';cx.beginPath();cx.arc(0,-24,12,Math.PI,0);cx.fill();cx.fillStyle='#b8341b';rr(-12.5,-27,25,5,2);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(0,-37,3.6,0,7);cx.fill();cx.fillStyle='#ffc43d';cx.beginPath();cx.arc(-11,-11,1.4,0,7);cx.arc(11,-11,1.4,0,7);cx.fill()},
+ tug:{name:'Big Dot',at:[6,-82],skin:'#e3a98a',coat:'#2a3f5f',seed:1.1,freckles:1,smirk:1,brow:'#5a3420',browW:2.2,lines:1,
+  back(){cx.fillStyle='#6b3f22';cx.beginPath();cx.moveTo(-11,-24);cx.quadraticCurveTo(-13,-14,-10,-9);cx.lineTo(-9,-22);cx.closePath();cx.fill();cx.beginPath();cx.moveTo(11,-24);cx.quadraticCurveTo(13,-14,10,-9);cx.lineTo(9,-22);cx.closePath();cx.fill();cx.fillStyle='#e9e2d0';cx.beginPath();cx.moveTo(-6,0);cx.lineTo(0,5);cx.lineTo(6,0);cx.closePath();cx.fill()},
+  hat(){cx.fillStyle='#c33b24';cx.beginPath();cx.moveTo(-11.5,-24);cx.quadraticCurveTo(-11,-35,0,-35);cx.quadraticCurveTo(11,-35,11.5,-24);cx.closePath();cx.fill();cx.fillStyle='#9e2e1b';rr(-12,-26.5,24,5,2);cx.fill();cx.strokeStyle='rgba(0,0,0,.15)';cx.lineWidth=1;for(let x=-9;x<=9;x+=3){cx.beginPath();cx.moveTo(x,-26.5);cx.lineTo(x,-21.5);cx.stroke()}},
   hello:"Morning, love. Kettle's on.",win:'Smashing, that!',
   lines:{calm:['Nice and tidy, love.',"Kettle's on.",'Mind the barge.'],happy:['Smashing!','Spot on!','Lovely stuff!'],worried:['Whoa there!','Mind the barge!','Ooh, careful!'],shock:['Oh, for crying out loud!','There goes another!','Oh my days!']}},
- paddle:{name:'Captain Fitzwilliam',at:[-20,-80],skin:'#f2c9a8',coat:'#1f2a44',seed:2.2,
-  beard(){cx.strokeStyle='#6b3f1f';cx.lineWidth=2.6;cx.lineCap='round';cx.beginPath();cx.moveTo(0,-13.5);cx.quadraticCurveTo(-6,-16,-10,-13);cx.quadraticCurveTo(-12,-11,-10,-10);cx.moveTo(0,-13.5);cx.quadraticCurveTo(6,-16,10,-13);cx.quadraticCurveTo(12,-11,10,-10);cx.stroke();cx.fillStyle='rgba(40,40,40,.35)';cx.beginPath();cx.arc(-6,-21,1.6,0,7);cx.arc(5,-11,1.3,0,7);cx.arc(8,-20,1.1,0,7);cx.fill()},
+ paddle:{name:'Captain Fitzwilliam',at:[-20,-80],skin:'#efc1a0',coat:'#1f2a44',seed:2.2,brow:'#6b3f1f',browW:2.2,
+  beard(){cx.strokeStyle='#6b3f1f';cx.lineWidth=2.6;cx.lineCap='round';cx.beginPath();cx.moveTo(0,-13.5);cx.quadraticCurveTo(-6,-16,-10,-13);cx.quadraticCurveTo(-12,-11,-10,-10);cx.moveTo(0,-13.5);cx.quadraticCurveTo(6,-16,10,-13);cx.quadraticCurveTo(12,-11,10,-10);cx.stroke();cx.fillStyle='rgba(40,40,40,.3)';cx.beginPath();cx.arc(-8,-11,1.4,0,7);cx.arc(7.5,-26,1.2,0,7);cx.fill()},
   hat:hatCap('#fff','#ffc43d','#14232b','#ffc43d'),
   hello:'Welcome aboard! Splendid day for it.',win:'Jolly good show!',
   lines:{calm:['Splendid day for it.','Tickets, please.','Smoke? What smoke?'],happy:['Jolly good show!','Bravo!','Capital!'],worried:['I say, steady!','Hold the funnel!','Good grief, careful!'],shock:['Good heavens!','Not the luggage!','Great Scott!']}},
- sub:{name:'Commander Okafor',at:[38,-52],skin:'#6b4226',coat:'#1b2433',seed:3.4,
+ sub:{name:'Commander Okafor',at:[38,-52],skin:'#6b4226',coat:'#1b2433',seed:3.4,brow:'#120c08',browW:2.2,
   beard(){cx.strokeStyle='#1a1a1a';cx.lineWidth=3.5;cx.beginPath();cx.arc(0,-17,10,.18*Math.PI,.82*Math.PI);cx.stroke();cx.fillStyle='#14181f';cx.fillRect(-8,4,6,6);cx.fillRect(2,4,6,6)},
   hat:hatCap('#1b2433','#0d1219','#0d1219','#ffc43d'),
   hello:'Welcome aboard. Clock is ticking.',win:'Textbook loading.',
   lines:{calm:['Silent running.','Clock is ticking.','Trim the load.'],happy:['Textbook.','Outstanding.','Clean drop.'],worried:['Trim the load!',"She's rolling!",'Steady the boat!'],shock:['Overboard!','Blow the ballast!','That one sank.']}},
- box:{name:'Captain Lena Holt',at:[124,-88],skin:'#f6d2b8',coat:'#f4f4f4',seed:4.5,
+ box:{name:'Captain Lena Holt',at:[124,-88],skin:'#efc4a6',coat:'#f4f4f4',seed:4.5,smirk:1,brow:'#a8792b',
   back(){cx.fillStyle='#e8c25a';cx.save();cx.translate(11,-12);cx.rotate(.35+Math.sin(t*3)*.12);cx.beginPath();cx.ellipse(0,4,3.6,8,0,0,7);cx.fill();cx.restore();cx.fillStyle='#ffc43d';cx.fillRect(-17,2,6,3);cx.fillRect(11,2,6,3)},
   beard(){cx.fillStyle='#e8c25a';cx.beginPath();cx.arc(0,-21,10.5,Math.PI*1.05,Math.PI*1.95);cx.fill()},
   hat:hatCap('#fff','#14232b','#14232b','#ffc43d'),
   hello:'Welcome aboard. Schedule is tight.',win:'Bang on schedule!',
   lines:{calm:['Stack it neat.','Schedule is tight.','Lovely day for a crossing.'],happy:['Bang on!','Perfect slot.','Nice stacking!'],worried:['Watch the stack!','Balance it!','Careful with that box!'],shock:["That's a box gone!",'Not again!','Oh, come on!']}},
- tanker:{name:'Captain Ingrid Volkov',at:[-142,-68],skin:'#f3cfb4',coat:'#6b6f78',seed:5.6,
+ tanker:{name:'Captain Ingrid Volkov',at:[-142,-68],skin:'#eec3a8',coat:'#6b6f78',seed:5.6,lines:1,brow:'#9a9a9a',browW:2.2,
   back(){cx.fillStyle='#cfcfcf';cx.beginPath();cx.ellipse(-10.5,-8,3,8,0,0,7);cx.ellipse(10.5,-8,3,8,0,0,7);cx.fill()},
   hat(){cx.fillStyle='#8a7f72';cx.beginPath();cx.arc(0,-24,13,Math.PI,0);cx.fill();cx.fillStyle='#c9bfb2';rr(-13.5,-28,27,6,3);cx.fill();rr(-15,-25,5,13,2);cx.fill();rr(10,-25,5,13,2);cx.fill()},
   hello:'Welcome aboard. Slow and steady.',win:'Very good. Very steady.',
   lines:{calm:['Slow and steady.','Ice ahead, maybe.','Big ship, gentle hands.'],happy:['Very good.','Excellent.','Perfect.'],worried:['Careful now!','Too much list!','Gently, gently!'],shock:['Two lifebuoys!','Oh no, no, no!','Into the sea!']}},
- carrier:{name:'Commander Ruth Hale',at:[58,-90],skin:'#8d5a3b',coat:'#13233f',seed:6.7,shades:1,
+ carrier:{name:'Commander Ruth Hale',at:[58,-90],skin:'#7d4a2e',coat:'#13233f',seed:6.7,shades:1,smirk:1,brow:'#1a100b',browW:2.2,
   back(){cx.fillStyle='#2a1a12';cx.beginPath();cx.arc(9,-25,5,0,7);cx.fill();cx.fillStyle='#ffc43d';cx.fillRect(-17,2,6,2.5);cx.fillRect(11,2,6,2.5)},
   beard(){cx.fillStyle='#1a1a1a';cx.strokeStyle='#c9a227';cx.lineWidth=1;for(const x of[-4.5,4.5]){cx.beginPath();cx.ellipse(x,-18,3.8,3.2,0,0,7);cx.fill();cx.stroke()}cx.beginPath();cx.moveTo(-1,-18.5);cx.lineTo(1,-18.5);cx.stroke()},
-  hat(){hatCap('#fff','#14232b','#14232b','#ffc43d')();cx.strokeStyle='#ffc43d';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-8,-25);cx.quadraticCurveTo(-4,-27,0,-25);cx.quadraticCurveTo(4,-27,8,-25);cx.stroke()},
+  hat(){hatCap('#fff','#14232b','#14232b','#ffc43d')();cx.strokeStyle='#ffc43d';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-8,-27.8);cx.quadraticCurveTo(-4,-29.6,0,-27.6);cx.quadraticCurveTo(4,-29.6,8,-27.8);cx.stroke()},
   hello:'Welcome aboard, sailor. Deck is clear.',win:'Outstanding, sailor!',
   lines:{calm:['Deck is clear.','Ready on the catapult.','Keep your spacing.'],happy:['Outstanding, sailor!','Nicely parked.','Textbook landing.'],worried:['Watch your spacing!','Steady the deck!','Easy on the stick!'],shock:['Aircraft overboard!',"That's coming out of your pay!",'Somebody fetch that jet!']}}
 };
 function capHead(C,mood){
- const blink=(t*1.3+C.seed)%4<.12;
+ const blink=(t*1.3+C.seed)%4<.12,br=C.brow||'#4a2f1f';
  cx.fillStyle=C.coat;cx.beginPath();cx.ellipse(0,6,17,10,0,Math.PI,0);cx.fill();cx.fillRect(-17,6,34,10);
  if(C.back)C.back(mood);
- cx.fillStyle=C.skin;cx.beginPath();cx.arc(0,-17,11,0,7);cx.fill();cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=1;cx.stroke();
- cx.fillStyle='rgba(255,110,110,.25)';cx.beginPath();cx.arc(-7,-13.5,2.6,0,7);cx.arc(7,-13.5,2.6,0,7);cx.fill();
- cx.fillStyle='#14232b';cx.strokeStyle='#14232b';cx.lineWidth=1.6;cx.lineCap='round';
+ // face: a little longer than wide, with a jaw
+ cx.fillStyle=C.skin;cx.beginPath();cx.moveTo(-10.5,-20);cx.quadraticCurveTo(-11,-30,0,-30);cx.quadraticCurveTo(11,-30,10.5,-20);cx.quadraticCurveTo(10.5,-9,5,-6);cx.quadraticCurveTo(0,-4.5,-5,-6);cx.quadraticCurveTo(-10.5,-9,-10.5,-20);cx.closePath();cx.fill();cx.strokeStyle='rgba(0,0,0,.28)';cx.lineWidth=1;cx.stroke();
+ cx.fillStyle='rgba(0,0,0,.08)';cx.beginPath();cx.ellipse(0,-8.5,5,2,0,0,7);cx.fill();
+ if(C.freckles){cx.fillStyle='rgba(120,60,30,.45)';for(const[x,y]of[[-6,-14],[-4.5,-12.5],[-7.5,-12.5],[6,-14],[4.5,-12.5],[7.5,-12.5]]){cx.beginPath();cx.arc(x,y,.6,0,7);cx.fill()}}
+ if(C.lines){cx.strokeStyle='rgba(90,50,30,.35)';cx.lineWidth=.8;cx.beginPath();cx.moveTo(-9.5,-19);cx.lineTo(-11,-20.5);cx.moveTo(-9.5,-17.5);cx.lineTo(-11,-17);cx.moveTo(9.5,-19);cx.lineTo(11,-20.5);cx.moveTo(9.5,-17.5);cx.lineTo(11,-17);cx.stroke()}
+ // eyes
+ cx.fillStyle='#14232b';cx.strokeStyle='#14232b';cx.lineWidth=1.5;cx.lineCap='round';
  if(!C.shades){
-  if(mood==='happy')for(const ex of[-4,4]){cx.beginPath();cx.arc(ex,-17,2.2,Math.PI*1.1,Math.PI*1.9);cx.stroke()}
-  else if(mood==='shock')for(const ex of[-4,4]){cx.fillStyle='#fff';cx.beginPath();cx.arc(ex,-18.5,2.9,0,7);cx.fill();cx.fillStyle='#14232b';cx.beginPath();cx.arc(ex,-18.5,1.3,0,7);cx.fill()}
-  else if(blink)for(const ex of[-4,4]){cx.beginPath();cx.moveTo(ex-2,-18);cx.lineTo(ex+2,-18);cx.stroke()}
-  else for(const ex of[-4,4]){cx.beginPath();cx.arc(ex,-18,1.5,0,7);cx.fill()}
+  if(mood==='happy')for(const ex of[-4.2,4.2]){cx.beginPath();cx.arc(ex,-17.5,2,Math.PI*1.15,Math.PI*1.85);cx.stroke()}
+  else if(blink)for(const ex of[-4.2,4.2]){cx.beginPath();cx.moveTo(ex-1.8,-18);cx.lineTo(ex+1.8,-18);cx.stroke()}
+  else for(const ex of[-4.2,4.2]){const w=mood==='shock'?2:1.7,h=mood==='shock'?1.9:1.3;cx.fillStyle='#fff';cx.beginPath();cx.ellipse(ex,-18,w+.6,h+.6,0,0,7);cx.fill();cx.fillStyle='#14232b';cx.beginPath();cx.arc(ex+(mood==='worried'?.4:0),-18,mood==='shock'?1.1:1.2,0,7);cx.fill()}
  }
- if(mood==='worried'||mood==='shock'){cx.strokeStyle='#14232b';cx.beginPath();cx.moveTo(-7.5,-23.5);cx.lineTo(-2,-22.3);cx.moveTo(7.5,-23.5);cx.lineTo(2,-22.3);cx.stroke()}
+ // brows carry the mood
+ cx.strokeStyle=br;cx.lineWidth=C.browW||1.8;cx.beginPath();
+ const by={calm:-22,happy:-22.5,worried:-22,shock:-24}[mood];
+ if(mood==='worried'){cx.moveTo(-7,-21);cx.lineTo(-2,-22.8);cx.moveTo(7,-21);cx.lineTo(2,-22.8)}
+ else if(mood==='calm'&&C.smirk){cx.moveTo(-7,by);cx.lineTo(-2,by);cx.moveTo(7,by-1.2);cx.lineTo(2,by)}
+ else{cx.moveTo(-7,by+.6);cx.quadraticCurveTo(-4.5,by-.8,-2,by);cx.moveTo(7,by+.6);cx.quadraticCurveTo(4.5,by-.8,2,by)}
+ cx.stroke();
+ // nose
+ cx.strokeStyle='rgba(60,30,20,.45)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(.4,-17);cx.quadraticCurveTo(1.8,-13.5,-.6,-13.2);cx.stroke();
  if(C.beard)C.beard(mood);
- cx.strokeStyle='#5a2a1a';cx.lineWidth=1.7;cx.beginPath();
- if(mood==='happy')cx.arc(0,-13,4,.15*Math.PI,.85*Math.PI);else if(mood==='shock')cx.ellipse(0,-10.5,2.3,3,0,0,7);else if(mood==='worried'){cx.moveTo(-3.5,-10.5);cx.quadraticCurveTo(0,-13,3.5,-10.5)}else cx.arc(0,-13.5,2.7,.2*Math.PI,.8*Math.PI);
+ // mouth
+ cx.strokeStyle='#5a2a1a';cx.lineWidth=1.6;cx.beginPath();
+ if(mood==='happy'){cx.moveTo(-4,-10.5);cx.quadraticCurveTo(0,-7,4,-10.5)}
+ else if(mood==='shock'){cx.fillStyle='#4a1f14';rr(-3,-11.5,6,3.4,1.6);cx.fill();cx.fillStyle='#fff';cx.fillRect(-2.2,-11.4,4.4,1);cx.beginPath()}
+ else if(mood==='worried'){cx.moveTo(-3.5,-9.5);cx.lineTo(-1.2,-10.4);cx.lineTo(1.2,-9.6);cx.lineTo(3.5,-10.4)}
+ else if(C.smirk){cx.moveTo(-3,-10);cx.quadraticCurveTo(1,-9,3.6,-11)}
+ else{cx.moveTo(-3,-10);cx.quadraticCurveTo(0,-8.8,3,-10)}
  cx.stroke();
  if(C.hat)C.hat(mood);
 }
