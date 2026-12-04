@@ -170,7 +170,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.logo,.panel,.caps svg,#timer.hot,.promo{animation:none;transform:none}}
 </style>
 </head>
-<body>
+<body><div id="boot" style="position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;background:#ffb08a;font:600 17px system-ui;color:#14232b;text-align:center;padding:30px"><div><div style="font-size:44px;font-weight:900;letter-spacing:2px">KEEL</div><div id="bootmsg" style="margin-top:14px;opacity:0;animation:bootIn .3s 4s forwards">Taking a while to load.<br><br><button onclick="(async()=>{try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.reload()})()" style="font:700 17px system-ui;padding:14px 22px;border:0;border-radius:14px;background:#ff5a36;color:#fff">Tap to refresh</button></div></div></div><style>@keyframes bootIn{to{opacity:1}}</style>
 <div id="app">
   <canvas id="cv"></canvas>
   <div id="hud" hidden>
@@ -952,5 +952,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 window.__keel={capt,start,drop,recipe,fleet,ports,get G(){return G},P,HULL};
 }
 </script>
-</body>
+<script>window.addEventListener("load",function(){var b=document.getElementById("boot");if(b&&window.Matter)b.remove()});</script></body>
 </html>
