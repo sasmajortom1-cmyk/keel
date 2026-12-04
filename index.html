@@ -72,6 +72,11 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .med.lk{background:#3a5562;border-color:#6c8792}.med.lk canvas{opacity:.35;filter:grayscale(1)}
 .med.cur{border-color:#ffd166;box-shadow:0 0 0 4px rgba(255,209,102,.45),0 3px 0 rgba(0,0,0,.35);animation:pp 1.6s ease-in-out infinite}
 .med i{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:900;background:#ff5a36;color:#fff;border-radius:99px;padding:0 5px;white-space:nowrap}
+.med.done{border-color:#3fd0c9}.med.mast{border-color:#ffc43d}
+.med .tk{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:#3fd0c9;display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.med.mast .tk{background:#ffc43d}
+.vb{display:inline-block;font-family:Nunito,sans-serif;font-size:11px;font-weight:900;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px;background:#3fd0c9;color:#073b4c}
+.vb.m{background:#ffc43d;color:#5a3d00}
 .med.fin{background:#073b4c;font-family:'Lilita One',sans-serif;font-size:15px;color:#ffd166}
 .vs{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:12px;font-weight:800;opacity:.85}
 .vs b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:18px;opacity:1;color:#ffd166}
@@ -338,6 +343,8 @@ let P={s:{}};try{P=JSON.parse(localStorage.getItem('keel-v2'))||P}catch(e){}
 const save=()=>{try{localStorage.setItem('keel-v2',JSON.stringify(P))}catch(e){}};
 const caps=n=>P.s[n]||0,totCaps=()=>Object.values(P.s).reduce((a,b)=>a+b,0);
 const rankOf=c=>{let i=0;RANKS.forEach((r,k)=>{if(c>=r[0])i=k});return i};
+const boatDone=b=>Array.from({length:14},(_,i)=>caps(b*14+i+1)>0).every(Boolean),boatMaster=b=>boatCaps(b)===42;
+const TICK='<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.5l2.5 2.5 4.5-5.5" fill="none" stroke="#073b4c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const boatCaps=b=>Array.from({length:14},(_,i)=>caps(b*14+i+1)).reduce((a,c)=>a+c,0);
 const earned=n=>n===1||caps(n-1)>0;
 const UNLOCK=[0,20,45,75,110,150,195];
@@ -619,17 +626,17 @@ function end(win,why){
   sc.caps=sc.total>=sc.t3?3:sc.total>=sc.t2?2:1;G.sc=sc}
  setTimeout(()=>{
   if(G!==g0||mode!=='over')return;
-  const n=G.n,sc=G.sc,st=win?sc.caps:0,c0=totCaps(),r0=rankOf(c0);P.b=P.b||{};const prev=P.b[n]||0,nb2=win&&sc.total>prev;
+  const n=G.n,sc=G.sc,st=win?sc.caps:0,c0=totCaps(),r0=rankOf(c0),vb=G.lv.b,vDone0=vb<7&&boatDone(vb),vMast0=vb<7&&boatMaster(vb);P.b=P.b||{};const prev=P.b[n]||0,nb2=win&&sc.total>prev;
   if(win){P.s[n]=Math.max(caps(n),st);if(nb2)P.b[n]=sc.total;save();cloudSave();boardSave();sWin()}
   const cr=win?crewBest(n):null,crewLine=cr&&!cr.me?`<div class="crewrec">Crew record: ${esc(cr.name)} · ${cr.v.toLocaleString()}</div>`:cr&&cr.me&&BOARD.length>1?'<div class="crewrec">You hold the crew record</div>':'';
   G.brag=win?`Keel · Port ${n} ${lv0name(G)}: ${st} cap${st>1?'s':''}, ${sc.total.toLocaleString()} points. Your turn! ${location.origin}`:'';
-  const r1=rankOf(totCaps()),promo=win&&r1>r0,nb=win?UNLOCK.findIndex(u=>u>c0&&u<=totCaps()):-1;if(promo||nb>0)sPromo();
+  const vNew=win&&vb<7&&((!vDone0&&boatDone(vb))||(!vMast0&&boatMaster(vb))),r1=rankOf(totCaps()),promo=win&&r1>r0,nb=win?UNLOCK.findIndex(u=>u>c0&&u<=totCaps()):-1;if(promo||nb>0||vNew)sPromo();
   const nxt=n<98&&!G.lv.boss&&isOpen(n+1),lv=G.lv,taster=lv.b<7&&lv.p===1&&!boatOpen(lv.b);
   const tn=taster?`<div class="tnote">That was the ${G.B.name.toLowerCase()}'s taster. The rest unlocks at ${UNLOCK[lv.b]} caps. You have ${totCaps()}, ${UNLOCK[lv.b]-totCaps()} to go.</div>`:'';
   const earnBtn=taster?'<button class="btn" data-a="earn">Earn caps</button>':'';
   $('#panel').innerHTML=win
    ?`<h3>${lv.final?'Admiral of the fleet!':lv.boss?'Voyage complete!':'Cargo safe!'}</h3><div class="caps">${[1,2,3].map(k=>cap(k<=st)).join('')}</div>
-     ${promo?`<div class="promo">Promoted<b>${RANKS[r1][1]}</b></div>`:''}${nb>0?`<div class="promo">New boat unlocked<b>${BOATS[nb].name}</b></div>`:''}
+     ${promo?`<div class="promo">Promoted<b>${RANKS[r1][1]}</b></div>`:''}${nb>0?`<div class="promo">New boat unlocked<b>${BOATS[nb].name}</b></div>`:''}${vb<7&&!vMast0&&boatMaster(vb)?`<div class="promo">Voyage mastered<b>${G.B.name}</b></div>`:vb<7&&!vDone0&&boatDone(vb)?`<div class="promo">Voyage complete<b>${G.B.name}</b></div>`:''}
      <div class="score"><b id="scN">0</b>${nb2&&prev?'<small>New best!</small>':prev?`<small style="color:inherit;opacity:.7">Best ${prev.toLocaleString()}</small>`:''}</div>
      <div class="brk"><span>Landings</span><span>${sc.land.toLocaleString()}</span><span>Steady keel</span><span>${sc.keel.toLocaleString()}</span><span>Speed</span><span>${sc.speed.toLocaleString()}</span><span>Lifebuoys left</span><span>${sc.buoys.toLocaleString()}</span>${G.spares0?`<span>Spares unused</span><span>${sc.spare.toLocaleString()}</span>`:''}${sc.bonus?`<span>Survivor bonus</span><span>${sc.bonus.toLocaleString()}</span>`:''}</div>
      <div class="nextc">${st<3?`${((st<2?sc.t2:sc.t3)-sc.total).toLocaleString()} more for ${st+1} caps`:lv.final?'Every port, every boat. Take a bow.':lv.boss?`You've mastered the ${G.B.name.toLowerCase()}.`:'Full marks, captain.'}</div>${crewLine}${tn}
@@ -866,7 +873,7 @@ function fleet(){
  G=null;W=400;resize();mode='fleet';$('#hud').hidden=true;$('#tot').innerHTML=`${cap(true)}${totCaps()}/297`;$('#rank').innerHTML=rankHTML();
  const tc=totCaps();
  $('#boats').innerHTML=BOATS.map((B,b)=>{const first=b*14+1,lk=!boatOpen(b);
-  return`<button class="boat" data-b="${b}"><canvas></canvas><div><h4>${B.name}${lk?'<span class="pv">Taster</span>':''}</h4><p>Ports ${first}–${first+13}. ${B.blurb} Captain: ${CAPT[B.id].name}.</p><div class="st">${cap(true)}${lk?`${UNLOCK[b]-tc} more caps to unlock · try port ${first} now`:`${boatCaps(b)}/42`}</div></div></button>`}).join('')+
+  return`<button class="boat" data-b="${b}"><canvas></canvas><div><h4>${B.name}${lk?'<span class="pv">Taster</span>':boatMaster(b)?'<span class="vb m">Mastered</span>':boatDone(b)?'<span class="vb">Complete</span>':''}</h4><p>Ports ${first}–${first+13}. ${B.blurb} Captain: ${CAPT[B.id].name}.</p><div class="st">${cap(true)}${lk?`${UNLOCK[b]-tc} more caps to unlock · try port ${first} now`:`${boatCaps(b)}/42`}</div></div></button>`}).join('')+
   `<button class="boat" data-b="99" ${isOpen(99)?'':'disabled'}><canvas></canvas><div><h4>Port 99: The Convoy</h4><p>Two boats in one hurricane. The final port.</p><div class="st">${cap(true)}${isOpen(99)?`${caps(99)}/3`:'Unlock every boat and beat port 98'}</div></div></button>`;
  [...document.querySelectorAll('#boats canvas')].forEach((c,i)=>thumb(c,i<7?(i===1?['tug','barge']:[BOATS[i].id]):['fish','tug']));
  show('fleet');
@@ -875,7 +882,7 @@ function ports(b){
  if(b===99){start(99);return}
  curBoat=b;G=null;W=400;resize();mode='ports';$('#hud').hidden=true;const B=BOATS[b];$('#pTitle').textContent=B.name;
  $('#pTot').innerHTML=`${cap(true)}${boatCaps(b)}/42`;
- const pn=$('#pNote');pn.hidden=boatOpen(b);if(!boatOpen(b))pn.innerHTML=`<b>Taster.</b> Port ${b*14+1} is free to try. The rest of the ${B.name.toLowerCase()} unlocks at ${UNLOCK[b]} caps. You have ${totCaps()}, so ${UNLOCK[b]-totCaps()} to go. Earn them on the boats you've already unlocked.`;
+ const pn=$('#pNote');pn.hidden=boatOpen(b)&&!boatDone(b);if(boatOpen(b)&&boatDone(b))pn.innerHTML=boatMaster(b)?`<b>Mastered!</b> Three caps on every port of the ${B.name.toLowerCase()}. Captain ${CAPT[B.id].name.split(' ').pop()} salutes you.`:`<b>Voyage complete!</b> ${boatCaps(b)} of 42 caps. Get three caps on every port to master the ${B.name.toLowerCase()}.`;else if(!boatOpen(b))pn.innerHTML=`<b>Taster.</b> Port ${b*14+1} is free to try. The rest of the ${B.name.toLowerCase()} unlocks at ${UNLOCK[b]} caps. You have ${totCaps()}, so ${UNLOCK[b]-totCaps()} to go. Earn them on the boats you've already unlocked.`;
  $('#grid').innerHTML=Array.from({length:14},(_,i)=>{const n=b*14+i+1,r=recipe(n),open=isOpen(n),s=caps(n);
   const tag=[TNAME[r.type],r.w0.map(w=>WNAME[w]).join(' · ')||(r.inc.length?'Calm':''),r.p>=12&&!r.boss?'Rough':''].filter(Boolean).join(' · ')+(r.inc.length?' → '+r.inc.map(q=>WNAME[q.w]).join(', '):'')||'Calm';
   return`<button class="lv${r.boss?' boss':''}" data-n="${n}" ${open?'':'disabled'}><b>${n}</b><span>${r.name}</span><em>${tag}</em>${open?`<span class="cp">${[1,2,3].map(k=>cap(k<=s)).join('')}</span>${P.b&&P.b[n]?`<em>Best ${P.b[n].toLocaleString()}</em>`:''}`:`<small>${boatOpen(b)?'Locked':`${UNLOCK[b]-totCaps()} caps to unlock`}</small>`}</button>`}).join('');
@@ -907,7 +914,7 @@ function title(){curBoat=0;W=400;resize();const c=totCaps(),r=rankOf(c),nx2=RANK
  $('#playT').textContent=nP===99?'The Convoy':`Port ${nP}`;$('#bPlay').dataset.n=nP;
  const cb=BOATS.reduce((a,_,b)=>boatOpen(b)?b:a,0),nb=UNLOCK.findIndex(u=>u>c);
  $('#vTitle').textContent=nb>0?`${BOATS[nb].name} in ${UNLOCK[nb]-c} caps`:'Whole fleet unlocked';
- $('#track').innerHTML=`<span class="fill" style="width:calc((100% - 40px) * ${Math.min(1,cb/7+(nb>0?(c-UNLOCK[nb-1])/(UNLOCK[nb]-UNLOCK[nb-1])/7:1/7)).toFixed(3)})"></span>`+BOATS.map((B,b)=>`<button class="med${boatOpen(b)?'':' lk'}${b===cb?' cur':''}" data-b="${b}" aria-label="${B.name}"><canvas></canvas>${boatOpen(b)?'':`<i>${UNLOCK[b]}</i>`}</button>`).join('')+`<button class="med fin${isOpen(99)?'':' lk'}" data-b="99" aria-label="Port 99">99</button>`;
+ $('#track').innerHTML=`<span class="fill" style="width:calc((100% - 40px) * ${Math.min(1,cb/7+(nb>0?(c-UNLOCK[nb-1])/(UNLOCK[nb]-UNLOCK[nb-1])/7:1/7)).toFixed(3)})"></span>`+BOATS.map((B,b)=>`<button class="med${boatOpen(b)?'':' lk'}${b===cb?' cur':''}${boatMaster(b)?' mast':boatDone(b)?' done':''}" data-b="${b}" aria-label="${B.name}${boatDone(b)?' (voyage complete)':''}"><canvas></canvas>${boatOpen(b)?'':`<i>${UNLOCK[b]}</i>`}${boatDone(b)?`<span class="tk">${TICK}</span>`:''}</button>`).join('')+`<button class="med fin${isOpen(99)?'':' lk'}" data-b="99" aria-label="Port 99">99</button>`;
  [...document.querySelectorAll('#track canvas')].forEach((cn,b)=>{const ctx=cn.getContext('2d');cn.width=cn.height=76;const keep=cx;cx=ctx;const D=HULL[BOATS[b].id],sc=88/D.span;ctx.setTransform(sc,0,0,sc,38,46);ART[BOATS[b].id]();cx=keep});
  titleCrew();
  $('#vs').innerHTML=`<div><b>${c}</b>of 297 caps</div><div><b>${done}</b>of 99 ports</div><div><b>${score.toLocaleString()}</b>total score</div>`;
